@@ -143,6 +143,7 @@ npm run dev      # http://localhost:5173
 
 - React 19、TypeScript、Vite、CSS Modules
 - 顔検出: [MediaPipe](https://ai.google.dev/edge/mediapipe) の `@mediapipe/tasks-vision`(FaceLandmarker のブレンドシェイプ)。モデルと WASM は自前で配信し、外部へは通信しません
+- 地図: [OpenStreetMap](https://www.openstreetmap.org/) の埋め込み(結果画面)
 - テスト: vitest
 
 ## ディレクトリ構成
