@@ -6,13 +6,13 @@ import type { AtmosphereImage, Keyword, Spot } from '../domain/model'
 export function parseCatalog(json: unknown): Catalog {
   const root = record(json, 'catalog')
   const keywords = list(root.keywords, 'keywords').map((item, i): Keyword => {
-    const at = `keywords[${i}]`
-    const k = record(item, at)
+    const k = record(item, `keywords[${i}]`)
+    const at = where('keywords', i, k.id)
     return { id: text(k.id, `${at}.id`), label: text(k.label, `${at}.label`) }
   })
   const images = list(root.images, 'images').map((item, i): AtmosphereImage => {
-    const at = `images[${i}]`
-    const m = record(item, at)
+    const m = record(item, `images[${i}]`)
+    const at = where('images', i, m.id)
     const image = record(m.image, `${at}.image`)
     if (image.src !== null && typeof image.src !== 'string') throw new Error(`${at}.image.src は文字列か null です`)
     return {
@@ -24,8 +24,8 @@ export function parseCatalog(json: unknown): Catalog {
     }
   })
   const spots = list(root.spots, 'spots').map((item, i): Spot => {
-    const at = `spots[${i}]`
-    const s = record(item, at)
+    const s = record(item, `spots[${i}]`)
+    const at = where('spots', i, s.name)
     return {
       id: text(s.id, `${at}.id`),
       name: text(s.name, `${at}.name`),
@@ -44,16 +44,21 @@ export function parseCatalog(json: unknown): Catalog {
 
   const keywordIds = new Set(keywords.map((k) => k.id))
   const placeTypes = new Set(images.map((m) => m.placeType))
-  for (const [owner, item] of [...images.map((m) => [m.id, m] as const), ...spots.map((s) => [s.id, s] as const)]) {
+  for (const [owner, item] of [...images.map((m) => [`画像 ${m.id}`, m] as const), ...spots.map((s) => [`スポット ${s.name}`, s] as const)]) {
     for (const id of item.keywordIds) {
       if (!keywordIds.has(id)) throw new Error(`${owner} のキーワード "${id}" が keywords にありません`)
     }
   }
   for (const spot of spots) {
-    if (!placeTypes.has(spot.placeType)) throw new Error(`${spot.id} の placeType "${spot.placeType}" の画像がありません`)
+    if (!placeTypes.has(spot.placeType)) throw new Error(`スポット ${spot.name} の placeType "${spot.placeType}" の画像がありません`)
   }
 
   return { keywords, images, spots }
+}
+
+// エラーの場所。管理画面では並びの位置だけだとどの行か分からないので、名前か id を添える(例: spots[7](平林寺))
+function where(list: string, index: number, name: unknown) {
+  return typeof name === 'string' && name.trim() !== '' ? `${list}[${index}](${name})` : `${list}[${index}]`
 }
 
 function record(value: unknown, at: string): Record<string, unknown> {
