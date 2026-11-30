@@ -21,6 +21,7 @@ describe('parseCatalog', () => {
     ['画像が空', () => ({ ...valid(), images: [] }), 'images が空'],
     ['空の名前', () => ({ ...valid(), keywords: [{ id: 'nature', label: ' ' }] }), 'keywords[0].label'],
     ['id の重複', () => ({ ...valid(), keywords: [...valid().keywords, { id: 'nature', label: '別' }] }), '"nature" が重複'],
+    ['キーワードの重複', () => ({ ...valid(), spots: [{ ...valid().spots[0], keywordIds: ['nature', 'nature'] }] }), '"nature" が重複'],
     ['存在しないキーワード', () => ({ ...valid(), keywords: [valid().keywords[0]] }), '"relax" が keywords にありません'],
     ['画像のない placeType', () => ({ ...valid(), spots: [{ ...valid().spots[0], placeType: 'sea' }] }), '"sea" の画像がありません'],
     ['範囲外の緯度', () => ({ ...valid(), spots: [{ ...valid().spots[0], lat: 135 }] }), 'spots[0].lat'],

@@ -71,8 +71,11 @@ function text(value: unknown, at: string): string {
   return value
 }
 
+// 同じ id が 2 つあると点数が水増しされるので、重複も拒否する
 function texts(value: unknown, at: string): string[] {
-  return list(value, at).map((v, i) => text(v, `${at}[${i}]`))
+  const values = list(value, at).map((v, i) => text(v, `${at}[${i}]`))
+  unique(values, at)
+  return values
 }
 
 function between(value: unknown, min: number, max: number, at: string): number {
