@@ -315,8 +315,11 @@
   width: 120px;
 }
 
-.invalid {
+/* 入力中の枠の色より優先して、数値でないことを見せる */
+.invalid,
+.invalid:focus {
   border-color: #b3261e;
+  outline-color: #f6d5d2;
 }
 
 .add {

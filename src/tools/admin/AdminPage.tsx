@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import type { Catalog } from '../../application/tripSession'
 import { parseCatalog } from '../../infrastructure/catalog'
 import { OsmMap } from '../../ui/components/OsmMap'
@@ -250,6 +250,17 @@ function MatrixSection({ catalog, onChange }: SectionProps) {
 function SpotSection({ catalog, onChange, onFieldInvalid }: SectionProps & { onFieldInvalid: (key: string, invalid: boolean) => void }) {
   // 地図は 1 件ずつ開く。全件分の地図を一度に読み込まないため
   const [mapOpen, setMapOpen] = useState<string | null>(null)
+  // 追加したスポットは画像ごとのまとまりに入り、押したボタンから離れた場所に出る。そこへ移って名前を打てるようにする
+  const focusAfterAdd = useRef<string | null>(null)
+  useEffect(() => {
+    const id = focusAfterAdd.current
+    if (!id) return
+    focusAfterAdd.current = null
+    const input = document.getElementById(`spot-name-${id}`) as HTMLInputElement | null
+    input?.scrollIntoView({ block: 'center' })
+    input?.focus({ preventScroll: true })
+    input?.select()
+  })
   const [chosenPlaceType, setNewPlaceType] = useState(catalog.images[0]?.placeType ?? '')
   // 選んでいた画像が削除されたら、残っている最初の画像にそろえる(どこにも出ないスポットを作らない)
   const newPlaceType = catalog.images.some((m) => m.placeType === chosenPlaceType)
@@ -262,6 +273,7 @@ function SpotSection({ catalog, onChange, onFieldInvalid }: SectionProps & { onF
     const id = nextSpotId(catalog)
     setSpots([...catalog.spots, { id, name: '新しいスポット', placeType: newPlaceType, keywordIds: [], ...DEFAULT_POSITION }])
     setMapOpen(id)
+    focusAfterAdd.current = id
   }
 
   return (
@@ -294,8 +306,9 @@ function SpotSection({ catalog, onChange, onFieldInvalid }: SectionProps & { onF
                     <tr>
                       <td className={styles.nameCell}>
                         <input
+                          id={`spot-name-${spot.id}`}
                           className={styles.input}
-                          aria-label={`${spot.id} の名前`}
+                          aria-label={`スポット ${spot.id} の名前`}
                           value={spot.name}
                           onChange={(e) => update({ name: e.target.value })}
                         />
