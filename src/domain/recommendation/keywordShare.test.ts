@@ -16,20 +16,20 @@ const image = (id: AtmosphereImage['placeType'], keywordIds: string[]): Atmosphe
   keywordIds,
 })
 
-const images = [image('sea', ['a', 'b']), image('cafe', ['b', 'c']), image('onsen', ['c'])]
+const images = [image('waterside', ['a', 'b']), image('gourmet', ['b', 'c']), image('onsen', ['c'])]
 
 const sum = (shares: { percent: number }[]) => shares.reduce((a, s) => a + s.percent, 0)
 
 describe('keywordShares', () => {
   it('1 画像だけ反応があれば、その画像のキーワードで合計 100% になる', () => {
-    const shares = keywordShares({ sea: 80 }, images, keywords)
+    const shares = keywordShares({ waterside: 80 }, images, keywords)
     expect(shares.map((s) => s.keywordId).sort()).toEqual(['a', 'b'])
     expect(sum(shares)).toBe(100)
   })
 
   it('複数の画像で共通のキーワードは割合が大きくなる', () => {
     const shares = keywordShares(
-      { sea: 50, cafe: 50 },
+      { waterside: 50, gourmet: 50 },
       images,
       keywords,
     )
@@ -40,8 +40,8 @@ describe('keywordShares', () => {
   it('端数があっても合計が 100 になる', () => {
     const shares = keywordShares(
       {
-        sea: 33,
-        cafe: 33,
+        waterside: 33,
+        gourmet: 33,
         onsen: 33,
       },
       images,
@@ -52,7 +52,7 @@ describe('keywordShares', () => {
 
   it('割合の大きい順に並ぶ', () => {
     const shares = keywordShares(
-      { sea: 10, onsen: 90 },
+      { waterside: 10, onsen: 90 },
       images,
       keywords,
     )
@@ -68,7 +68,7 @@ describe('keywordShares', () => {
   it('関心度がすべて 0 のときは空', () => {
     expect(keywordShares({}, images, keywords)).toEqual([])
     expect(
-      keywordShares({ sea: 0, cafe: 0 }, images, keywords),
+      keywordShares({ waterside: 0, gourmet: 0 }, images, keywords),
     ).toEqual([])
   })
 })
