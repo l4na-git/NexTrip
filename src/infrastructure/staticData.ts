@@ -22,7 +22,7 @@ const atmosphereImages: AtmosphereImage[] = [
   { id: 'onsen', placeType: 'onsen', label: '温泉・スパ・サウナ', image: { src: null }, keywordIds: ['relax', 'retro'] },
 ]
 
-// 埼玉県オープンデータ「観光地情報」を加工。季節限定のものは除いた
+// 「【埼玉県】観光地情報（TTLデータ）」を加工。季節限定のものは除いた（画面の出典表示は StartScreen）
 // 出典: 埼玉県オープンデータポータルサイト https://opendata.pref.saitama.lg.jp/datasets/1013（公共データ利用規約 第1.0版）
 const spots: Spot[] = [
   { id: 'waterside-1', name: '彩湖・道満グリーンパーク', placeType: 'waterside', keywordIds: ['scenic', 'active'], lat: 35.825075, lng: 139.624474 }, // 戸田市

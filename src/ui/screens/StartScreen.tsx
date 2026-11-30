@@ -4,7 +4,9 @@ import { Screen } from '../components/Screen'
 import { ScreenHeader } from '../components/ScreenHeader'
 import styles from './StartScreen.module.css'
 
-const steps = ['条件を決める', 'カメラで確認する', '候補を比べて決定']
+const DATA_SOURCE_URL = 'https://opendata.pref.saitama.lg.jp/datasets/1013'
+
+const steps =['条件を決める', 'カメラで確認する', '候補を比べて決定']
 
 type Props = {
   onStart: () => void
@@ -43,6 +45,16 @@ export function StartScreen({ onStart }: Props) {
         <Button size="lg" fullWidth onClick={onStart}>
           はじめる
         </Button>
+        {/* 公共データ利用規約（第1.0版）で、出典と加工したことの記載が求められている */}
+        <p className={styles.credit}>
+          おでかけ先の候補は、埼玉県のオープンデータをもとに選んでいます。
+          <br />
+          出典：
+          <a href={DATA_SOURCE_URL} target="_blank" rel="noopener noreferrer">
+            「【埼玉県】観光地情報（TTLデータ）」
+          </a>
+          （埼玉県オープンデータポータルサイト）を加工して作成
+        </p>
       </div>
     </Screen>
   )
