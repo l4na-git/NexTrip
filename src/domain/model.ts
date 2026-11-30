@@ -1,4 +1,4 @@
-export type PlaceType = 'sea' | 'cafe' | 'nature' | 'nightview' | 'themepark' | 'onsen'
+export type PlaceType = 'waterside' | 'gourmet' | 'mountain' | 'culture' | 'activity' | 'onsen'
 
 export type Keyword = {
   id: string
