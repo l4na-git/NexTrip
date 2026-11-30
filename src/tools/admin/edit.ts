@@ -47,3 +47,16 @@ export function toggle(ids: string[], id: string, on: boolean): string[] {
   if (on) return ids.includes(id) ? ids : [...ids, id]
   return ids.filter((x) => x !== id)
 }
+
+// キーワードごとに、付いている件数を数える。対応表の最後の行で、偏りに気づけるようにする
+export function keywordCounts(items: { keywordIds: string[] }[], keywordIds: string[]): Record<string, number> {
+  return Object.fromEntries(keywordIds.map((id) => [id, items.filter((item) => item.keywordIds.includes(id)).length]))
+}
+
+// スポットを画像の並びでまとめる。index は catalog.spots の中の位置(書き換えに使う)。保存する並びは変えない
+export function spotsInImageOrder(catalog: Catalog) {
+  const order = new Map(catalog.images.map((m, i) => [m.placeType, i]))
+  return catalog.spots
+    .map((spot, index) => ({ spot, index }))
+    .sort((a, b) => (order.get(a.spot.placeType) ?? 0) - (order.get(b.spot.placeType) ?? 0))
+}

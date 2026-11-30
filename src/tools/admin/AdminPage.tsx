@@ -3,7 +3,7 @@ import type { Catalog } from '../../application/tripSession'
 import type { Keyword } from '../../domain/model'
 import { parseCatalog } from '../../infrastructure/catalog'
 import { OsmMap } from '../../ui/components/OsmMap'
-import { idProblem, imageUsers, keywordUsers, move, nextSpotId, toggle } from './edit'
+import { idProblem, imageUsers, keywordCounts, keywordUsers, move, nextSpotId, spotsInImageOrder, toggle } from './edit'
 import styles from './AdminPage.module.css'
 
 const ENDPOINT = '/__admin/catalog'
@@ -76,6 +76,7 @@ export function AdminPage() {
       {catalog && (
         <>
           <KeywordSection catalog={catalog} onChange={setCatalog} />
+          <MatrixSection catalog={catalog} onChange={setCatalog} />
           <ImageSection catalog={catalog} onChange={setCatalog} />
           <SpotSection catalog={catalog} onChange={setCatalog} />
         </>
@@ -201,12 +202,6 @@ function ImageSection({ catalog, onChange }: SectionProps) {
                   削除
                 </button>
               </div>
-              <KeywordChecks
-                keywords={catalog.keywords}
-                selected={image.keywordIds}
-                name={image.label}
-                onChange={(keywordIds) => update({ keywordIds })}
-              />
             </li>
           )
         })}
@@ -228,11 +223,7 @@ function SpotSection({ catalog, onChange }: SectionProps) {
   const [mapOpen, setMapOpen] = useState<string | null>(null)
   const [newPlaceType, setNewPlaceType] = useState(catalog.images[0]?.placeType ?? '')
   const labelOf = new Map(catalog.images.map((m) => [m.placeType, m.label]))
-  // 画像の並びに合わせて見せる。保存する並びは変えない
-  const order = new Map(catalog.images.map((m, i) => [m.placeType, i]))
-  const sorted = catalog.spots
-    .map((spot, index) => ({ spot, index }))
-    .sort((a, b) => (order.get(a.spot.placeType) ?? 0) - (order.get(b.spot.placeType) ?? 0))
+  const sorted = spotsInImageOrder(catalog)
 
   const setSpots = (spots: Catalog['spots']) => onChange({ ...catalog, spots })
 
@@ -297,12 +288,6 @@ function SpotSection({ catalog, onChange }: SectionProps) {
               {mapOpen === spot.id && Number.isFinite(spot.lat) && Number.isFinite(spot.lng) && (
                 <OsmMap lat={spot.lat} lng={spot.lng} title={`${spot.name}の地図`} className={styles.map} />
               )}
-              <KeywordChecks
-                keywords={catalog.keywords}
-                selected={spot.keywordIds}
-                name={spot.name}
-                onChange={(keywordIds) => update({ keywordIds })}
-              />
             </li>
           )
         })}
@@ -323,31 +308,96 @@ function SpotSection({ catalog, onChange }: SectionProps) {
   )
 }
 
-type KeywordChecksProps = {
-  keywords: Keyword[]
-  selected: string[]
-  // どの画像・スポットのキーワードかを読み上げで伝える
-  name: string
-  onChange: (keywordIds: string[]) => void
-}
+// 行(画像・スポット)× 列(キーワード)の対応表。マスを押して付け外しし、列ごとの件数で偏りを見る
+function MatrixSection({ catalog, onChange }: SectionProps) {
+  const keywordIds = catalog.keywords.map((k) => k.id)
+  const spotCounts = keywordCounts(catalog.spots, keywordIds)
+  const imageCounts = keywordCounts(catalog.images, keywordIds)
+  const labelOf = new Map(catalog.images.map((m) => [m.placeType, m.label]))
 
-function KeywordChecks({ keywords, selected, name, onChange }: KeywordChecksProps) {
+  const setImageKeywords = (index: number, ids: string[]) =>
+    onChange({ ...catalog, images: catalog.images.map((m, i) => (i === index ? { ...m, keywordIds: ids } : m)) })
+  const setSpotKeywords = (index: number, ids: string[]) =>
+    onChange({ ...catalog, spots: catalog.spots.map((s, i) => (i === index ? { ...s, keywordIds: ids } : s)) })
+
+  const cells = (name: string, selected: string[], set: (ids: string[]) => void) =>
+    catalog.keywords.map((keyword) => (
+      <td key={keyword.id} className={styles.cell}>
+        <input
+          type="checkbox"
+          aria-label={`${name} に ${keyword.label}`}
+          checked={selected.includes(keyword.id)}
+          onChange={(e) => set(toggle(selected, keyword.id, e.target.checked))}
+        />
+      </td>
+    ))
+
   return (
-    <fieldset className={styles.checks}>
-      <legend className={styles.legend}>
-        {name} のキーワード({selected.length})
-      </legend>
-      {keywords.map((keyword) => (
-        <label key={keyword.id} className={styles.check}>
-          <input
-            type="checkbox"
-            checked={selected.includes(keyword.id)}
-            onChange={(e) => onChange(toggle(selected, keyword.id, e.target.checked))}
-          />
-          {keyword.label}
-        </label>
-      ))}
-    </fieldset>
+    <section className={styles.card}>
+      <h2 className={styles.heading}>キーワードの対応表</h2>
+      <p className={styles.note}>マスを押すと付け外しできます。キーワードの多い画像・スポットほど点数が高くなるので、数をそろえるのがおすすめです。</p>
+      <div className={styles.matrixScroll}>
+        <table className={styles.matrix}>
+          <thead>
+            <tr>
+              <th scope="col" className={styles.rowHead}>
+                名前
+              </th>
+              {catalog.keywords.map((keyword) => (
+                <th key={keyword.id} scope="col">
+                  {keyword.label}
+                </th>
+              ))}
+              <th scope="col">数</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="colgroup" colSpan={keywordIds.length + 2} className={styles.group}>
+                雰囲気画像
+              </th>
+            </tr>
+            {catalog.images.map((image, index) => (
+              <tr key={image.id}>
+                <th scope="row" className={styles.rowHead}>
+                  {image.label}
+                </th>
+                {cells(image.label, image.keywordIds, (ids) => setImageKeywords(index, ids))}
+                <td className={styles.cell}>{image.keywordIds.length}</td>
+              </tr>
+            ))}
+            <tr>
+              <th scope="colgroup" colSpan={keywordIds.length + 2} className={styles.group}>
+                スポット
+              </th>
+            </tr>
+            {spotsInImageOrder(catalog).map(({ spot, index }) => (
+              <tr key={spot.id}>
+                <th scope="row" className={styles.rowHead}>
+                  {spot.name}
+                  <span className={styles.sub}>{labelOf.get(spot.placeType)}</span>
+                </th>
+                {cells(spot.name, spot.keywordIds, (ids) => setSpotKeywords(index, ids))}
+                <td className={styles.cell}>{spot.keywordIds.length}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" className={styles.rowHead}>
+                スポット数(画像数)
+              </th>
+              {keywordIds.map((id) => (
+                <td key={id} className={`${styles.cell} ${spotCounts[id] === 0 ? styles.zero : ''}`}>
+                  {spotCounts[id]}({imageCounts[id]})
+                </td>
+              ))}
+              <td />
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
   )
 }
 
