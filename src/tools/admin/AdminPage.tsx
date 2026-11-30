@@ -23,6 +23,8 @@ export function AdminPage() {
   // 最後に読み込んだ・保存した内容。保存していない変更があるかの比較に使う
   const [saved, setSaved] = useState('')
   const [status, setStatus] = useState<Status | null>(null)
+  // 通信中に続けて押され、同じ保存が何回も飛ばないようにする
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     fetch(ENDPOINT)
@@ -52,7 +54,8 @@ export function AdminPage() {
   }
 
   const save = async () => {
-    if (!catalog) return
+    if (!catalog || saving) return
+    setSaving(true)
     try {
       // サーバーでも同じ確認をするが、送る前に確かめて、理由をすぐ出す
       parseCatalog(catalog)
@@ -66,6 +69,8 @@ export function AdminPage() {
       setStatus({ kind: 'success', text: '保存しました。git diff src/data/catalog.json で確認してコミットしてください' })
     } catch (error) {
       setStatus({ kind: 'error', text: `保存できませんでした: ${message(error)}` })
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -87,8 +92,8 @@ export function AdminPage() {
           <span className={styles.dirty} aria-live="polite">
             {dirty ? '● 保存していない変更があります' : catalog ? '変更はありません' : ''}
           </span>
-          <button type="button" className={styles.primary} onClick={save} disabled={!dirty}>
-            保存
+          <button type="button" className={styles.primary} onClick={save} disabled={!dirty || saving}>
+            {saving ? '保存中…' : '保存'}
           </button>
         </div>
       </header>
@@ -222,7 +227,11 @@ function MatrixSection({ catalog, onChange }: SectionProps) {
 function SpotSection({ catalog, onChange }: SectionProps) {
   // 地図は 1 件ずつ開く。全件分の地図を一度に読み込まないため
   const [mapOpen, setMapOpen] = useState<string | null>(null)
-  const [newPlaceType, setNewPlaceType] = useState(catalog.images[0]?.placeType ?? '')
+  const [chosenPlaceType, setNewPlaceType] = useState(catalog.images[0]?.placeType ?? '')
+  // 選んでいた画像が削除されたら、残っている最初の画像にそろえる(どこにも出ないスポットを作らない)
+  const newPlaceType = catalog.images.some((m) => m.placeType === chosenPlaceType)
+    ? chosenPlaceType
+    : (catalog.images[0]?.placeType ?? '')
 
   const setSpots = (spots: Catalog['spots']) => onChange({ ...catalog, spots })
 
@@ -284,23 +293,17 @@ function SpotSection({ catalog, onChange }: SectionProps) {
                         </select>
                       </td>
                       <td>
-                        <input
-                          className={`${styles.input} ${styles.number}`}
-                          type="number"
-                          step="0.000001"
-                          aria-label={`${spot.name} の緯度`}
+                        <CoordinateInput
+                          label={`${spot.name} の緯度`}
                           value={spot.lat}
-                          onChange={(e) => update({ lat: e.target.valueAsNumber })}
+                          onChange={(lat) => update({ lat })}
                         />
                       </td>
                       <td>
-                        <input
-                          className={`${styles.input} ${styles.number}`}
-                          type="number"
-                          step="0.000001"
-                          aria-label={`${spot.name} の経度`}
+                        <CoordinateInput
+                          label={`${spot.name} の経度`}
                           value={spot.lng}
-                          onChange={(e) => update({ lng: e.target.valueAsNumber })}
+                          onChange={(lng) => update({ lng })}
                         />
                       </td>
                       <td className={styles.actions}>
@@ -509,6 +512,32 @@ function KeywordSection({ catalog, onChange }: SectionProps) {
         {problem && <span className={styles.problem}>{problem}</span>}
       </div>
     </section>
+  )
+}
+
+type CoordinateInputProps = {
+  label: string
+  value: number
+  onChange: (value: number) => void
+}
+
+// 緯度・経度の入力。打っている途中(空、「-」だけ)は文字のまま持ち、数値として読めたときだけ反映する
+function CoordinateInput({ label, value, onChange }: CoordinateInputProps) {
+  const [text, setText] = useState(String(value))
+  const invalid = text.trim() === '' || !Number.isFinite(Number(text))
+  return (
+    <input
+      className={`${styles.input} ${styles.number} ${invalid ? styles.invalid : ''}`}
+      inputMode="decimal"
+      aria-label={label}
+      aria-invalid={invalid}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value)
+        const next = e.target.value
+        if (next.trim() !== '' && Number.isFinite(Number(next))) onChange(Number(next))
+      }}
+    />
   )
 }
 

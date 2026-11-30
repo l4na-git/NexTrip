@@ -315,6 +315,10 @@
   width: 120px;
 }
 
+.invalid {
+  border-color: #b3261e;
+}
+
 .add {
   display: flex;
   flex-wrap: wrap;
