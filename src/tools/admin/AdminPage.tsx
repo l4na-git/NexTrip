@@ -236,7 +236,7 @@ function SpotSection({ catalog, onChange }: SectionProps) {
   const setSpots = (spots: Catalog['spots']) => onChange({ ...catalog, spots })
 
   const add = () => {
-    const id = nextSpotId(catalog, newPlaceType)
+    const id = nextSpotId(catalog)
     setSpots([...catalog.spots, { id, name: '新しいスポット', placeType: newPlaceType, keywordIds: [], ...DEFAULT_POSITION }])
     setMapOpen(id)
   }

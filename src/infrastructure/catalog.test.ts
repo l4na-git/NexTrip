@@ -7,7 +7,7 @@ const valid = () => ({
     { id: 'relax', label: 'のんびり' },
   ],
   images: [{ id: 'waterside', placeType: 'waterside', label: '川・湖・海', image: { src: null }, keywordIds: ['nature'] }],
-  spots: [{ id: 'waterside-1', name: '野火止用水', placeType: 'waterside', keywordIds: ['nature', 'relax'], lat: 35.79, lng: 139.55 }],
+  spots: [{ id: '1', name: '野火止用水', placeType: 'waterside', keywordIds: ['nature', 'relax'], lat: 35.79, lng: 139.55 }],
 })
 
 describe('parseCatalog', () => {

@@ -9,8 +9,8 @@ const catalog: Catalog = {
   ],
   images: [{ id: 'waterside', placeType: 'waterside', label: '川・湖・海', image: { src: null }, keywordIds: ['nature'] }],
   spots: [
-    { id: 'waterside-1', name: '野火止用水', placeType: 'waterside', keywordIds: ['relax'], lat: 35.79, lng: 139.55 },
-    { id: 'waterside-3', name: '彩湖', placeType: 'waterside', keywordIds: [], lat: 35.82, lng: 139.62 },
+    { id: '1', name: '野火止用水', placeType: 'waterside', keywordIds: ['relax'], lat: 35.79, lng: 139.55 },
+    { id: '3', name: '彩湖', placeType: 'waterside', keywordIds: [], lat: 35.82, lng: 139.62 },
   ],
 }
 
@@ -33,8 +33,8 @@ describe('admin edit', () => {
   })
 
   it('スポットの id は空いている一番小さい番号にする', () => {
-    expect(nextSpotId(catalog, 'waterside')).toBe('waterside-2')
-    expect(nextSpotId(catalog, 'onsen')).toBe('onsen-1')
+    expect(nextSpotId(catalog)).toBe('2')
+    expect(nextSpotId({ ...catalog, spots: [] })).toBe('1')
   })
 
   it('並びを入れ替え、端は越えない', () => {

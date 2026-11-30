@@ -25,12 +25,12 @@ export function idProblem(id: string, existing: string[]): string | null {
   return null
 }
 
-// `${placeType}-${連番}` で、まだ使われていない一番小さい番号を振る
-export function nextSpotId(catalog: Catalog, placeType: string): string {
+// スポットの id は、まだ使われていない一番小さい番号(文字列)。画像の種類を変えても名前とずれないよう、種類は含めない
+export function nextSpotId(catalog: Catalog): string {
   const ids = new Set(catalog.spots.map((s) => s.id))
   let n = 1
-  while (ids.has(`${placeType}-${n}`)) n += 1
-  return `${placeType}-${n}`
+  while (ids.has(String(n))) n += 1
+  return String(n)
 }
 
 // 配列の index 番目を、offset(-1 なら上、+1 なら下)へ動かす。端を越えるときはそのまま返す

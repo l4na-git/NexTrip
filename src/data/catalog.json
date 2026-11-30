@@ -109,7 +109,7 @@
   ],
   "spots": [
     {
-      "id": "waterside-1",
+      "id": "1",
       "name": "彩湖・道満グリーンパーク",
       "placeType": "waterside",
       "keywordIds": [
@@ -120,7 +120,7 @@
       "lng": 139.624474
     },
     {
-      "id": "waterside-2",
+      "id": "2",
       "name": "野火止用水",
       "placeType": "waterside",
       "keywordIds": [
@@ -131,7 +131,7 @@
       "lng": 139.559386
     },
     {
-      "id": "gourmet-1",
+      "id": "3",
       "name": "七ツ梅酒造跡",
       "placeType": "gourmet",
       "keywordIds": [
@@ -142,7 +142,7 @@
       "lng": 139.278518
     },
     {
-      "id": "gourmet-2",
+      "id": "4",
       "name": "ふっかちゃん横丁",
       "placeType": "gourmet",
       "keywordIds": [
@@ -153,7 +153,7 @@
       "lng": 139.282276
     },
     {
-      "id": "gourmet-3",
+      "id": "5",
       "name": "道の駅みなの",
       "placeType": "gourmet",
       "keywordIds": [
@@ -164,7 +164,7 @@
       "lng": 139.10965
     },
     {
-      "id": "mountain-1",
+      "id": "6",
       "name": "鐘撞堂山",
       "placeType": "mountain",
       "keywordIds": [
@@ -175,7 +175,7 @@
       "lng": 139.19157
     },
     {
-      "id": "culture-1",
+      "id": "7",
       "name": "平林寺",
       "placeType": "culture",
       "keywordIds": [
@@ -186,7 +186,7 @@
       "lng": 139.560181
     },
     {
-      "id": "culture-2",
+      "id": "8",
       "name": "大宮盆栽村",
       "placeType": "culture",
       "keywordIds": [
@@ -197,7 +197,7 @@
       "lng": 139.633251
     },
     {
-      "id": "culture-3",
+      "id": "9",
       "name": "リリアパーク（川口西公園）",
       "placeType": "culture",
       "keywordIds": [
@@ -208,7 +208,7 @@
       "lng": 139.715085
     },
     {
-      "id": "activity-1",
+      "id": "10",
       "name": "川口市立グリーンセンター",
       "placeType": "activity",
       "keywordIds": [
@@ -219,7 +219,7 @@
       "lng": 139.726272
     },
     {
-      "id": "activity-2",
+      "id": "11",
       "name": "深谷グリーンパーク",
       "placeType": "activity",
       "keywordIds": [
@@ -230,7 +230,7 @@
       "lng": 139.249818
     },
     {
-      "id": "onsen-1",
+      "id": "12",
       "name": "百観音温泉",
       "placeType": "onsen",
       "keywordIds": [
