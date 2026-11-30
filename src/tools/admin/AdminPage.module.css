@@ -1,0 +1,209 @@
+/* 開発用ページ。背景のグラデーションの上でも読めるよう、内容は白い地に載せる */
+.page {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 1000px;
+  padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 16px)
+    calc(var(--safe-bottom) + 24px) calc(var(--safe-left) + 16px);
+}
+
+.banner {
+  padding: 6px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--color-accent-soft);
+  font-size: 12px;
+  color: var(--color-accent);
+}
+
+/* 保存ボタンをいつでも押せるよう、上に留める */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-button);
+}
+
+.title {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.dirty {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.status {
+  padding: 8px 12px;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.info {
+  color: var(--color-ink);
+}
+
+.success {
+  color: var(--color-accent);
+}
+
+.error,
+.problem {
+  color: #b3261e;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.heading {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.row,
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.add {
+  padding-top: 10px;
+  border-top: 1px solid var(--color-line);
+}
+
+.id {
+  min-width: 110px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.input {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.wide {
+  flex: 1 1 220px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.field .input {
+  width: 130px;
+}
+
+.note {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.button,
+.ghost {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-xs);
+  font: inherit;
+  font-weight: 600;
+}
+
+.button {
+  border: 0;
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.ghost {
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.button:disabled,
+.ghost:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  width: 100%;
+  margin-bottom: 2px;
+  padding: 0;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.check input {
+  accent-color: var(--color-accent);
+}
+
+.map {
+  width: 100%;
+  height: 240px;
+  border: 0;
+  border-radius: var(--radius-xs);
+}
