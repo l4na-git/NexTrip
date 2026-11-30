@@ -1,9 +1,16 @@
 import { Button } from '../components/Button'
-import { Placeholder } from '../components/Placeholder'
 import { Screen } from '../components/Screen'
 import { ScreenHeader } from '../components/ScreenHeader'
 import type { Spot } from '../../domain/model'
 import styles from './ResultScreen.module.css'
+
+// 目的地の周りが見える広さ(緯度・経度の差)。キーがいらない OpenStreetMap の埋め込みを使う
+const MAP_SPAN = 0.01
+
+function osmEmbedUrl(lat: number, lng: number) {
+  const bbox = [lng - MAP_SPAN, lat - MAP_SPAN, lng + MAP_SPAN, lat + MAP_SPAN].join(',')
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}`
+}
 
 type Props = {
   spot: Spot
@@ -36,7 +43,12 @@ export function ResultScreen({ spot, onRestart }: Props) {
             </Button>
           </div>
         </section>
-        <Placeholder label="［ 地図・目的地ピン ］" className={styles.map} />
+        <iframe
+          className={styles.map}
+          src={osmEmbedUrl(spot.lat, spot.lng)}
+          title={`${spot.name}の地図`}
+          loading="lazy"
+        />
       </div>
       {/* 計測結果を捨てる操作なので、「地図を開く」から離れた右下に、目立ちすぎないサブの見た目で置く */}
       <div className={styles.footer}>
