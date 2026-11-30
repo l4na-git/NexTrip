@@ -53,10 +53,10 @@ export function keywordCounts(items: { keywordIds: string[] }[], keywordIds: str
   return Object.fromEntries(keywordIds.map((id) => [id, items.filter((item) => item.keywordIds.includes(id)).length]))
 }
 
-// スポットを画像の並びでまとめる。index は catalog.spots の中の位置(書き換えに使う)。保存する並びは変えない
-export function spotsInImageOrder(catalog: Catalog) {
-  const order = new Map(catalog.images.map((m, i) => [m.placeType, i]))
-  return catalog.spots
-    .map((spot, index) => ({ spot, index }))
-    .sort((a, b) => (order.get(a.spot.placeType) ?? 0) - (order.get(b.spot.placeType) ?? 0))
+// 画像の並びで、その画像に属するスポットをまとめる。index は catalog.spots の中の位置(書き換えに使う)。保存する並びは変えない
+export function groupSpots(catalog: Catalog) {
+  return catalog.images.map((image) => ({
+    image,
+    spots: catalog.spots.map((spot, index) => ({ spot, index })).filter(({ spot }) => spot.placeType === image.placeType),
+  }))
 }

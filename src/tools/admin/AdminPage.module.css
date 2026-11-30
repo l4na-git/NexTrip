@@ -3,224 +3,219 @@
   align-self: flex-start;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
-  max-width: 1000px;
+  max-width: 1200px;
   padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 16px)
-    calc(var(--safe-bottom) + 24px) calc(var(--safe-left) + 16px);
+    calc(var(--safe-bottom) + 32px) calc(var(--safe-left) + 16px);
 }
 
-.banner {
-  padding: 6px 10px;
-  border-radius: var(--radius-xs);
-  background: var(--color-accent-soft);
-  font-size: 12px;
-  color: var(--color-accent);
-}
-
-/* 保存ボタンをいつでも押せるよう、上に留める */
+/* 保存と節の移動をいつでも使えるよう、上に留める */
 .bar {
   position: sticky;
-  top: 0;
-  z-index: 1;
+  top: 8px;
+  z-index: 3;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 8px 20px;
+  padding: 10px 16px;
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  box-shadow: var(--shadow-button);
+  box-shadow: 0 4px 16px rgba(31, 38, 48, 0.12);
+}
+
+.titleBlock {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
 
 .title {
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+}
+
+.badge {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+}
+
+.navLink {
+  padding: 6px 10px;
+  border-radius: var(--radius-xs);
+  color: var(--color-accent);
+  font-size: 13px;
   font-weight: 600;
+  text-decoration: none;
+}
+
+.navLink:hover {
+  background: var(--color-accent-soft);
+}
+
+.saveBlock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
 }
 
 .dirty {
-  margin-left: auto;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--color-muted);
 }
 
 .status {
-  padding: 8px 12px;
+  padding: 10px 14px;
   border-radius: var(--radius-xs);
   background: var(--color-surface);
   font-size: 13px;
   white-space: pre-wrap;
 }
 
-.info {
-  color: var(--color-ink);
-}
-
 .success {
+  border-left: 4px solid var(--color-accent);
   color: var(--color-accent);
 }
 
-.error,
+.error {
+  border-left: 4px solid #b3261e;
+  color: #b3261e;
+}
+
 .problem {
+  font-size: 12px;
   color: #b3261e;
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  gap: 12px;
+  padding: 16px;
   border-radius: var(--radius-md);
   background: var(--color-surface);
+  /* 上に留めたバーに隠れないよう、節へ移動したときに少し下で止める */
+  scroll-margin-top: 88px;
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .heading {
   font-size: 16px;
   line-height: 22px;
-  font-weight: 600;
-}
-
-.rows {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 0;
-  border-top: 1px solid var(--color-line);
-}
-
-.row,
-.add {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.add {
-  padding-top: 10px;
-  border-top: 1px solid var(--color-line);
-}
-
-.id {
-  min-width: 110px;
-  font-size: 12px;
-  color: var(--color-muted);
-}
-
-.input {
-  height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-xs);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font: inherit;
-}
-
-.wide {
-  flex: 1 1 220px;
-}
-
-.field {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-}
-
-.field .input {
-  width: 130px;
+  font-weight: 700;
 }
 
 .note {
   font-size: 12px;
+  line-height: 17px;
   color: var(--color-muted);
 }
 
-.button,
-.ghost {
-  height: 36px;
-  padding: 0 12px;
-  border-radius: var(--radius-xs);
-  font: inherit;
-  font-weight: 600;
-}
+/* --- 表(共通) --- */
 
-.button {
-  border: 0;
-  background: var(--color-accent);
-  color: var(--color-surface);
-}
-
-.ghost {
-  border: 1px solid var(--color-line);
-  background: var(--color-surface);
-  color: var(--color-ink);
-}
-
-.button:disabled,
-.ghost:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.map {
-  width: 100%;
-  height: 240px;
-  border: 0;
-  border-radius: var(--radius-xs);
-}
-
-/* 対応表。はみ出したら横にスクロールし、名前の列と見出しの行は固定する */
-.matrixScroll {
-  max-height: 70dvh;
+.tableScroll {
   overflow: auto;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-xs);
 }
 
+.table,
 .matrix {
+  width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 13px;
 }
 
+.table th,
+.table td,
 .matrix th,
 .matrix td {
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--color-line);
+  padding: 6px 10px;
+  border-bottom: 1px solid #e6eaee;
   background: var(--color-surface);
+  text-align: left;
+  vertical-align: middle;
   white-space: nowrap;
 }
 
+.table thead th,
 .matrix thead th {
   position: sticky;
   top: 0;
   z-index: 1;
+  border-bottom: 1px solid var(--color-line);
+  background: #f5f7f9;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.table tbody tr:hover td {
+  background: #f8fafc;
+}
+
+.nameCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+}
+
+.id {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.actions {
+  width: 1%;
+  text-align: right !important;
+}
+
+.actions > * + * {
+  margin-left: 6px;
+}
+
+.order {
+  width: 1%;
+}
+
+.orderNumber {
+  display: inline-block;
+  width: 20px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.zero {
+  color: #b3261e !important;
   font-weight: 600;
 }
 
-.matrix tfoot th,
-.matrix tfoot td {
-  position: sticky;
-  bottom: 0;
-  font-weight: 600;
+/* --- 対応表 --- */
+
+.tableScroll:has(.matrix) {
+  max-height: 72dvh;
 }
 
 .rowHead {
   position: sticky;
   left: 0;
   z-index: 1;
-  text-align: left;
+  min-width: 200px;
   font-weight: 400;
 }
 
@@ -228,29 +223,174 @@
   z-index: 2;
 }
 
-.sub {
-  display: block;
-  font-size: 11px;
-  color: var(--color-muted);
+.colHead {
+  text-align: center !important;
+}
+
+.imageName {
+  font-weight: 600 !important;
+  color: var(--color-accent);
 }
 
 .matrix .group {
-  text-align: left;
-  font-size: 12px;
-  color: var(--color-accent);
+  padding-top: 10px;
   background: var(--color-accent-soft);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.groupCount {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* 行と列を目で追いやすいよう、マウスの乗った行を塗る */
+.matrixRow:hover th,
+.matrixRow:hover td {
+  background: #eef4f9;
 }
 
 .cell {
-  text-align: center;
+  padding: 0 !important;
+  text-align: center !important;
 }
 
-.cell input {
+.hit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 34px;
+  cursor: pointer;
+}
+
+.hit input {
   width: 18px;
   height: 18px;
+  margin: 0;
   accent-color: var(--color-accent);
+  cursor: pointer;
 }
 
-.zero {
+.total {
+  padding: 0 10px !important;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.matrix tfoot th,
+.matrix tfoot td {
+  position: sticky;
+  bottom: 0;
+  background: #f5f7f9;
+  font-weight: 600;
+}
+
+.matrix tfoot tr:first-child th,
+.matrix tfoot tr:first-child td {
+  bottom: 31px;
+  border-top: 1px solid var(--color-line);
+}
+
+/* --- 入力とボタン --- */
+
+.input {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.input:focus {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent-soft);
+}
+
+.number {
+  width: 120px;
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.primary,
+.ghost,
+.danger,
+.icon {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-xs);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  height: 36px;
+  padding: 0 20px;
+  border: 0;
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.ghost,
+.icon {
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.icon {
+  width: 28px;
+  padding: 0;
+}
+
+.icon + .icon {
+  margin-left: 4px;
+}
+
+.danger {
+  border: 1px solid transparent;
+  background: transparent;
   color: #b3261e;
+}
+
+.danger:not(:disabled):hover {
+  border-color: #e8b4b0;
+  background: #fdf3f2;
+}
+
+.primary:disabled,
+.ghost:disabled,
+.danger:disabled,
+.icon:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.map {
+  display: block;
+  width: 100%;
+  height: 260px;
+  border: 0;
+  border-radius: var(--radius-xs);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

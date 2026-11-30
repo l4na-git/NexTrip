@@ -1,22 +1,28 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import type { Catalog } from '../../application/tripSession'
-import type { Keyword } from '../../domain/model'
 import { parseCatalog } from '../../infrastructure/catalog'
 import { OsmMap } from '../../ui/components/OsmMap'
-import { idProblem, imageUsers, keywordCounts, keywordUsers, move, nextSpotId, spotsInImageOrder, toggle } from './edit'
+import { groupSpots, idProblem, imageUsers, keywordCounts, keywordUsers, move, nextSpotId, toggle } from './edit'
 import styles from './AdminPage.module.css'
 
 const ENDPOINT = '/__admin/catalog'
 // 新しいスポットの最初の位置(さいたま市役所のあたり)。追加したあと地図を見て直す
 const DEFAULT_POSITION = { lat: 35.8617, lng: 139.6455 }
 
-type Status = { kind: 'info' | 'error' | 'success'; text: string }
+const SECTIONS = [
+  { id: 'matrix', label: '対応表' },
+  { id: 'spots', label: 'スポット' },
+  { id: 'images', label: '雰囲気画像' },
+  { id: 'keywords', label: 'キーワード' },
+]
+
+type Status = { kind: 'error' | 'success'; text: string }
 
 export function AdminPage() {
   const [catalog, setCatalog] = useState<Catalog | null>(null)
   // 最後に読み込んだ・保存した内容。保存していない変更があるかの比較に使う
   const [saved, setSaved] = useState('')
-  const [status, setStatus] = useState<Status>({ kind: 'info', text: '読み込み中…' })
+  const [status, setStatus] = useState<Status | null>(null)
 
   useEffect(() => {
     fetch(ENDPOINT)
@@ -25,7 +31,6 @@ export function AdminPage() {
         const loaded = parseCatalog(json)
         setCatalog(loaded)
         setSaved(JSON.stringify(loaded))
-        setStatus({ kind: 'info', text: '' })
       })
       .catch((error: unknown) => setStatus({ kind: 'error', text: message(error) }))
   }, [])
@@ -40,6 +45,12 @@ export function AdminPage() {
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
 
+  const edit = (next: Catalog) => {
+    setCatalog(next)
+    // 前の保存の結果は、編集を始めたら古くなるので消す
+    setStatus(null)
+  }
+
   const save = async () => {
     if (!catalog) return
     try {
@@ -52,7 +63,7 @@ export function AdminPage() {
       })
       if (!res.ok) throw new Error(await res.text())
       setSaved(JSON.stringify(catalog))
-      setStatus({ kind: 'success', text: `保存しました(src/data/catalog.json)。git diff で確認してコミットしてください` })
+      setStatus({ kind: 'success', text: '保存しました。git diff src/data/catalog.json で確認してコミットしてください' })
     } catch (error) {
       setStatus({ kind: 'error', text: `保存できませんでした: ${message(error)}` })
     }
@@ -60,25 +71,39 @@ export function AdminPage() {
 
   return (
     <div className={styles.page}>
-      <p className={styles.banner}>開発用ページです。本番ビルドには含まれません。</p>
       <header className={styles.bar}>
-        <h1 className={styles.title}>データの管理</h1>
-        <span className={styles.dirty}>{dirty ? '保存していない変更があります' : ''}</span>
-        <button type="button" className={styles.button} onClick={save} disabled={!dirty}>
-          保存
-        </button>
+        <div className={styles.titleBlock}>
+          <h1 className={styles.title}>データの管理</h1>
+          <span className={styles.badge}>開発用・本番には含まれません</span>
+        </div>
+        <nav className={styles.nav} aria-label="節へ移動">
+          {SECTIONS.map((s) => (
+            <a key={s.id} href={`#${s.id}`} className={styles.navLink}>
+              {s.label}
+            </a>
+          ))}
+        </nav>
+        <div className={styles.saveBlock}>
+          <span className={styles.dirty} aria-live="polite">
+            {dirty ? '● 保存していない変更があります' : catalog ? '変更はありません' : ''}
+          </span>
+          <button type="button" className={styles.primary} onClick={save} disabled={!dirty}>
+            保存
+          </button>
+        </div>
       </header>
-      {status.text && (
+      {status && (
         <p className={`${styles.status} ${styles[status.kind]}`} role={status.kind === 'error' ? 'alert' : 'status'}>
           {status.text}
         </p>
       )}
+      {!catalog && !status && <p className={styles.status}>読み込み中…</p>}
       {catalog && (
         <>
-          <KeywordSection catalog={catalog} onChange={setCatalog} />
-          <MatrixSection catalog={catalog} onChange={setCatalog} />
-          <ImageSection catalog={catalog} onChange={setCatalog} />
-          <SpotSection catalog={catalog} onChange={setCatalog} />
+          <MatrixSection catalog={catalog} onChange={edit} />
+          <SpotSection catalog={catalog} onChange={edit} />
+          <ImageSection catalog={catalog} onChange={edit} />
+          <KeywordSection catalog={catalog} onChange={edit} />
         </>
       )}
     </div>
@@ -90,58 +115,232 @@ type SectionProps = {
   onChange: (catalog: Catalog) => void
 }
 
-function KeywordSection({ catalog, onChange }: SectionProps) {
-  const [id, setId] = useState('')
-  const [label, setLabel] = useState('')
-  const problem = id === '' ? null : idProblem(id, catalog.keywords.map((k) => k.id))
+// 行(画像・スポット)× 列(キーワード)の対応表。マスを押して付け外しし、列ごとの件数で偏りを見る
+function MatrixSection({ catalog, onChange }: SectionProps) {
+  const keywordIds = catalog.keywords.map((k) => k.id)
+  const spotCounts = keywordCounts(catalog.spots, keywordIds)
+  const imageCounts = keywordCounts(catalog.images, keywordIds)
+  const columns = keywordIds.length + 2
 
-  const update = (index: number, keyword: Keyword) =>
-    onChange({ ...catalog, keywords: catalog.keywords.map((k, i) => (i === index ? keyword : k)) })
+  const setImageKeywords = (index: number, ids: string[]) =>
+    onChange({ ...catalog, images: catalog.images.map((m, i) => (i === index ? { ...m, keywordIds: ids } : m)) })
+  const setSpotKeywords = (index: number, ids: string[]) =>
+    onChange({ ...catalog, spots: catalog.spots.map((s, i) => (i === index ? { ...s, keywordIds: ids } : s)) })
+
+  const row = (key: string, name: string, selected: string[], set: (ids: string[]) => void, kind: 'image' | 'spot') => (
+    <tr key={key} className={styles.matrixRow}>
+      <th scope="row" className={`${styles.rowHead} ${kind === 'image' ? styles.imageName : ''}`}>
+        {name}
+      </th>
+      {catalog.keywords.map((keyword) => (
+        <td key={keyword.id} className={styles.cell}>
+          {/* マス全体を押せるようにする */}
+          <label className={styles.hit}>
+            <input
+              type="checkbox"
+              aria-label={`${name} に ${keyword.label}`}
+              checked={selected.includes(keyword.id)}
+              onChange={(e) => set(toggle(selected, keyword.id, e.target.checked))}
+            />
+          </label>
+        </td>
+      ))}
+      <td className={`${styles.cell} ${styles.total}`}>{selected.length}</td>
+    </tr>
+  )
+
+  return (
+    <section id="matrix" className={styles.card}>
+      <div className={styles.sectionHead}>
+        <h2 className={styles.heading}>キーワードの対応表</h2>
+        <p className={styles.note}>マスを押して付け外しします。キーワードの多い画像・スポットほど点数が高くなるので、数をそろえるのがおすすめです。</p>
+      </div>
+      <div className={styles.tableScroll}>
+        <table className={styles.matrix}>
+          <thead>
+            <tr>
+              <th scope="col" className={styles.rowHead}>
+                画像 / スポット
+              </th>
+              {catalog.keywords.map((keyword) => (
+                <th key={keyword.id} scope="col" className={styles.colHead}>
+                  {keyword.label}
+                </th>
+              ))}
+              <th scope="col" className={styles.colHead}>
+                付けた数
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {groupSpots(catalog).map(({ image, spots }) => {
+              const imageIndex = catalog.images.indexOf(image)
+              return (
+                <Fragment key={image.id}>
+                  <tr>
+                    <th scope="colgroup" colSpan={columns} className={styles.group}>
+                      {image.label}
+                      <span className={`${styles.groupCount} ${spots.length === 0 ? styles.zero : ''}`}>スポット {spots.length} 件</span>
+                    </th>
+                  </tr>
+                  {row(`image-${image.id}`, `画像「${image.label}」`, image.keywordIds, (ids) => setImageKeywords(imageIndex, ids), 'image')}
+                  {spots.map(({ spot, index }) => row(spot.id, spot.name, spot.keywordIds, (ids) => setSpotKeywords(index, ids), 'spot'))}
+                </Fragment>
+              )
+            })}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" className={styles.rowHead}>
+                スポット数
+              </th>
+              {keywordIds.map((id) => (
+                <td key={id} className={`${styles.cell} ${spotCounts[id] === 0 ? styles.zero : ''}`}>
+                  {spotCounts[id]}
+                </td>
+              ))}
+              <td />
+            </tr>
+            <tr>
+              <th scope="row" className={styles.rowHead}>
+                画像数
+              </th>
+              {keywordIds.map((id) => (
+                <td key={id} className={`${styles.cell} ${imageCounts[id] === 0 ? styles.zero : ''}`}>
+                  {imageCounts[id]}
+                </td>
+              ))}
+              <td />
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+function SpotSection({ catalog, onChange }: SectionProps) {
+  // 地図は 1 件ずつ開く。全件分の地図を一度に読み込まないため
+  const [mapOpen, setMapOpen] = useState<string | null>(null)
+  const [newPlaceType, setNewPlaceType] = useState(catalog.images[0]?.placeType ?? '')
+
+  const setSpots = (spots: Catalog['spots']) => onChange({ ...catalog, spots })
 
   const add = () => {
-    onChange({ ...catalog, keywords: [...catalog.keywords, { id, label: label.trim() }] })
-    setId('')
-    setLabel('')
+    const id = nextSpotId(catalog, newPlaceType)
+    setSpots([...catalog.spots, { id, name: '新しいスポット', placeType: newPlaceType, keywordIds: [], ...DEFAULT_POSITION }])
+    setMapOpen(id)
   }
 
   return (
-    <section className={styles.card}>
-      <h2 className={styles.heading}>キーワード({catalog.keywords.length})</h2>
-      <ul className={styles.rows}>
-        {catalog.keywords.map((keyword, index) => {
-          const users = keywordUsers(catalog, keyword.id)
-          return (
-            <li key={keyword.id} className={styles.row}>
-              <code className={styles.id}>{keyword.id}</code>
-              <input
-                className={styles.input}
-                aria-label={`${keyword.id} の表示名`}
-                value={keyword.label}
-                onChange={(e) => update(index, { ...keyword, label: e.target.value })}
-              />
-              <span className={styles.note} title={users.join('、')}>
-                {users.length} か所で使用
-              </span>
-              <button
-                type="button"
-                className={styles.ghost}
-                disabled={users.length > 0}
-                title={users.length > 0 ? `使われているので削除できません: ${users.join('、')}` : undefined}
-                onClick={() => onChange({ ...catalog, keywords: catalog.keywords.filter((_, i) => i !== index) })}
-              >
-                削除
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+    <section id="spots" className={styles.card}>
+      <div className={styles.sectionHead}>
+        <h2 className={styles.heading}>スポット({catalog.spots.length})</h2>
+        <p className={styles.note}>キーワードは上の対応表で付けます。位置は「地図」で確かめてください。</p>
+      </div>
+      <div className={styles.tableScroll}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col">名前</th>
+              <th scope="col">画像の種類</th>
+              <th scope="col">緯度</th>
+              <th scope="col">経度</th>
+              <th scope="col">
+                <span className={styles.visuallyHidden}>操作</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {groupSpots(catalog).flatMap(({ spots }) =>
+              spots.map(({ spot, index }) => {
+                const update = (patch: Partial<typeof spot>) =>
+                  setSpots(catalog.spots.map((s, i) => (i === index ? { ...s, ...patch } : s)))
+                const open = mapOpen === spot.id
+                return (
+                  <Fragment key={spot.id}>
+                    <tr>
+                      <td className={styles.nameCell}>
+                        <input
+                          className={styles.input}
+                          aria-label={`${spot.id} の名前`}
+                          value={spot.name}
+                          onChange={(e) => update({ name: e.target.value })}
+                        />
+                        <code className={styles.id}>{spot.id}</code>
+                      </td>
+                      <td>
+                        <select
+                          className={styles.input}
+                          aria-label={`${spot.name} の画像の種類`}
+                          value={spot.placeType}
+                          onChange={(e) => update({ placeType: e.target.value })}
+                        >
+                          {catalog.images.map((m) => (
+                            <option key={m.placeType} value={m.placeType}>
+                              {m.label}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td>
+                        <input
+                          className={`${styles.input} ${styles.number}`}
+                          type="number"
+                          step="0.000001"
+                          aria-label={`${spot.name} の緯度`}
+                          value={spot.lat}
+                          onChange={(e) => update({ lat: e.target.valueAsNumber })}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          className={`${styles.input} ${styles.number}`}
+                          type="number"
+                          step="0.000001"
+                          aria-label={`${spot.name} の経度`}
+                          value={spot.lng}
+                          onChange={(e) => update({ lng: e.target.valueAsNumber })}
+                        />
+                      </td>
+                      <td className={styles.actions}>
+                        <button type="button" className={styles.ghost} aria-expanded={open} onClick={() => setMapOpen(open ? null : spot.id)}>
+                          {open ? '地図を閉じる' : '地図'}
+                        </button>
+                        <button type="button" className={styles.danger} onClick={() => setSpots(catalog.spots.filter((_, i) => i !== index))}>
+                          削除
+                        </button>
+                      </td>
+                    </tr>
+                    {open && (
+                      <tr>
+                        <td colSpan={5}>
+                          {Number.isFinite(spot.lat) && Number.isFinite(spot.lng) ? (
+                            <OsmMap lat={spot.lat} lng={spot.lng} title={`${spot.name}の地図`} className={styles.map} />
+                          ) : (
+                            <p className={styles.problem}>緯度・経度を数値で入れると地図が出ます</p>
+                          )}
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                )
+              }),
+            )}
+          </tbody>
+        </table>
+      </div>
       <div className={styles.add}>
-        <input className={styles.input} aria-label="新しいキーワードの id" placeholder="id(例: night)" value={id} onChange={(e) => setId(e.target.value)} />
-        <input className={styles.input} aria-label="新しいキーワードの表示名" placeholder="表示名(例: 夜景)" value={label} onChange={(e) => setLabel(e.target.value)} />
-        <button type="button" className={styles.ghost} disabled={id === '' || problem !== null || label.trim() === ''} onClick={add}>
-          キーワードを追加
+        <select className={styles.input} aria-label="新しいスポットの画像の種類" value={newPlaceType} onChange={(e) => setNewPlaceType(e.target.value)}>
+          {catalog.images.map((m) => (
+            <option key={m.placeType} value={m.placeType}>
+              {m.label}
+            </option>
+          ))}
+        </select>
+        <button type="button" className={styles.ghost} disabled={newPlaceType === ''} onClick={add}>
+          ＋ スポットを追加
         </button>
-        {problem && <span className={styles.problem}>{problem}</span>}
       </div>
     </section>
   )
@@ -161,56 +360,75 @@ function ImageSection({ catalog, onChange }: SectionProps) {
   }
 
   return (
-    <section className={styles.card}>
-      <h2 className={styles.heading}>雰囲気画像({catalog.images.length})</h2>
-      <p className={styles.note}>候補画面ではこの順に出ます(1 枚 3 秒)。</p>
-      <ul className={styles.rows}>
-        {catalog.images.map((image, index) => {
-          const users = imageUsers(catalog, image.placeType)
-          const update = (patch: Partial<typeof image>) =>
-            setImages(catalog.images.map((m, i) => (i === index ? { ...m, ...patch } : m)))
-          return (
-            <li key={image.id} className={styles.item}>
-              <div className={styles.row}>
-                <code className={styles.id}>{image.id}</code>
-                <input
-                  className={styles.input}
-                  aria-label={`${image.id} の表示名`}
-                  value={image.label}
-                  onChange={(e) => update({ label: e.target.value })}
-                />
-                <span className={styles.note}>スポット {users.length} 件</span>
-                <button type="button" className={styles.ghost} aria-label={`${image.label} を上へ`} disabled={index === 0} onClick={() => setImages(move(catalog.images, index, -1))}>
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  className={styles.ghost}
-                  aria-label={`${image.label} を下へ`}
-                  disabled={index === catalog.images.length - 1}
-                  onClick={() => setImages(move(catalog.images, index, 1))}
-                >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  className={styles.ghost}
-                  disabled={users.length > 0}
-                  title={users.length > 0 ? `スポットが属しているので削除できません: ${users.join('、')}` : undefined}
-                  onClick={() => setImages(catalog.images.filter((_, i) => i !== index))}
-                >
-                  削除
-                </button>
-              </div>
-            </li>
-          )
-        })}
-      </ul>
+    <section id="images" className={styles.card}>
+      <div className={styles.sectionHead}>
+        <h2 className={styles.heading}>雰囲気画像({catalog.images.length})</h2>
+        <p className={styles.note}>候補画面ではこの順に出ます(1 枚 3 秒)。スポットが属している画像は削除できません。</p>
+      </div>
+      <div className={styles.tableScroll}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col">順番</th>
+              <th scope="col">表示名</th>
+              <th scope="col">スポット</th>
+              <th scope="col">
+                <span className={styles.visuallyHidden}>操作</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {catalog.images.map((image, index) => {
+              const users = imageUsers(catalog, image.placeType)
+              return (
+                <tr key={image.id}>
+                  <td className={styles.order}>
+                    <span className={styles.orderNumber}>{index + 1}</span>
+                    <button type="button" className={styles.icon} aria-label={`${image.label} を上へ`} disabled={index === 0} onClick={() => setImages(move(catalog.images, index, -1))}>
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.icon}
+                      aria-label={`${image.label} を下へ`}
+                      disabled={index === catalog.images.length - 1}
+                      onClick={() => setImages(move(catalog.images, index, 1))}
+                    >
+                      ↓
+                    </button>
+                  </td>
+                  <td className={styles.nameCell}>
+                    <input
+                      className={styles.input}
+                      aria-label={`${image.id} の表示名`}
+                      value={image.label}
+                      onChange={(e) => setImages(catalog.images.map((m, i) => (i === index ? { ...m, label: e.target.value } : m)))}
+                    />
+                    <code className={styles.id}>{image.id}</code>
+                  </td>
+                  <td className={users.length === 0 ? styles.zero : undefined}>{users.length} 件</td>
+                  <td className={styles.actions}>
+                    <button
+                      type="button"
+                      className={styles.danger}
+                      disabled={users.length > 0}
+                      title={users.length > 0 ? `スポットが属しているので削除できません: ${users.join('、')}` : undefined}
+                      onClick={() => setImages(catalog.images.filter((_, i) => i !== index))}
+                    >
+                      削除
+                    </button>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
       <div className={styles.add}>
         <input className={styles.input} aria-label="新しい画像の id" placeholder="id(例: nightview)" value={id} onChange={(e) => setId(e.target.value)} />
         <input className={styles.input} aria-label="新しい画像の表示名" placeholder="表示名(例: 夜景・展望台)" value={label} onChange={(e) => setLabel(e.target.value)} />
         <button type="button" className={styles.ghost} disabled={id === '' || problem !== null || label.trim() === ''} onClick={add}>
-          画像を追加
+          ＋ 画像を追加
         </button>
         {problem && <span className={styles.problem}>{problem}</span>}
       </div>
@@ -218,184 +436,77 @@ function ImageSection({ catalog, onChange }: SectionProps) {
   )
 }
 
-function SpotSection({ catalog, onChange }: SectionProps) {
-  // 地図は 1 件ずつ開く。全件分の地図を一度に読み込まないため
-  const [mapOpen, setMapOpen] = useState<string | null>(null)
-  const [newPlaceType, setNewPlaceType] = useState(catalog.images[0]?.placeType ?? '')
-  const labelOf = new Map(catalog.images.map((m) => [m.placeType, m.label]))
-  const sorted = spotsInImageOrder(catalog)
-
-  const setSpots = (spots: Catalog['spots']) => onChange({ ...catalog, spots })
+function KeywordSection({ catalog, onChange }: SectionProps) {
+  const [id, setId] = useState('')
+  const [label, setLabel] = useState('')
+  const problem = id === '' ? null : idProblem(id, catalog.keywords.map((k) => k.id))
 
   const add = () => {
-    const id = nextSpotId(catalog, newPlaceType)
-    setSpots([...catalog.spots, { id, name: '新しいスポット', placeType: newPlaceType, keywordIds: [], ...DEFAULT_POSITION }])
-    setMapOpen(id)
+    onChange({ ...catalog, keywords: [...catalog.keywords, { id, label: label.trim() }] })
+    setId('')
+    setLabel('')
   }
 
   return (
-    <section className={styles.card}>
-      <h2 className={styles.heading}>スポット({catalog.spots.length})</h2>
-      <ul className={styles.rows}>
-        {sorted.map(({ spot, index }) => {
-          const update = (patch: Partial<typeof spot>) =>
-            setSpots(catalog.spots.map((s, i) => (i === index ? { ...s, ...patch } : s)))
-          return (
-            <li key={spot.id} className={styles.item}>
-              <div className={styles.row}>
-                <code className={styles.id}>{spot.id}</code>
-                <input
-                  className={`${styles.input} ${styles.wide}`}
-                  aria-label={`${spot.id} の名前`}
-                  value={spot.name}
-                  onChange={(e) => update({ name: e.target.value })}
-                />
-                <select
-                  className={styles.input}
-                  aria-label={`${spot.name} の画像の種類`}
-                  value={spot.placeType}
-                  onChange={(e) => update({ placeType: e.target.value })}
-                >
-                  {catalog.images.map((m) => (
-                    <option key={m.placeType} value={m.placeType}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
-                <button type="button" className={styles.ghost} onClick={() => setSpots(catalog.spots.filter((_, i) => i !== index))}>
-                  削除
-                </button>
-              </div>
-              <div className={styles.row}>
-                <label className={styles.field}>
-                  緯度
-                  <input className={styles.input} type="number" step="0.000001" value={spot.lat} onChange={(e) => update({ lat: e.target.valueAsNumber })} />
-                </label>
-                <label className={styles.field}>
-                  経度
-                  <input className={styles.input} type="number" step="0.000001" value={spot.lng} onChange={(e) => update({ lng: e.target.valueAsNumber })} />
-                </label>
-                <button
-                  type="button"
-                  className={styles.ghost}
-                  aria-expanded={mapOpen === spot.id}
-                  onClick={() => setMapOpen(mapOpen === spot.id ? null : spot.id)}
-                >
-                  {mapOpen === spot.id ? '地図を閉じる' : '地図で確認'}
-                </button>
-                <span className={styles.note}>{labelOf.get(spot.placeType) ?? '画像がありません'}</span>
-              </div>
-              {mapOpen === spot.id && Number.isFinite(spot.lat) && Number.isFinite(spot.lng) && (
-                <OsmMap lat={spot.lat} lng={spot.lng} title={`${spot.name}の地図`} className={styles.map} />
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      <div className={styles.add}>
-        <select className={styles.input} aria-label="新しいスポットの画像の種類" value={newPlaceType} onChange={(e) => setNewPlaceType(e.target.value)}>
-          {catalog.images.map((m) => (
-            <option key={m.placeType} value={m.placeType}>
-              {m.label}
-            </option>
-          ))}
-        </select>
-        <button type="button" className={styles.ghost} disabled={newPlaceType === ''} onClick={add}>
-          スポットを追加
-        </button>
+    <section id="keywords" className={styles.card}>
+      <div className={styles.sectionHead}>
+        <h2 className={styles.heading}>キーワード({catalog.keywords.length})</h2>
+        <p className={styles.note}>表示名は対応表の列と、比較画面の内訳に出ます。使われているキーワードは削除できません。</p>
       </div>
-    </section>
-  )
-}
-
-// 行(画像・スポット)× 列(キーワード)の対応表。マスを押して付け外しし、列ごとの件数で偏りを見る
-function MatrixSection({ catalog, onChange }: SectionProps) {
-  const keywordIds = catalog.keywords.map((k) => k.id)
-  const spotCounts = keywordCounts(catalog.spots, keywordIds)
-  const imageCounts = keywordCounts(catalog.images, keywordIds)
-  const labelOf = new Map(catalog.images.map((m) => [m.placeType, m.label]))
-
-  const setImageKeywords = (index: number, ids: string[]) =>
-    onChange({ ...catalog, images: catalog.images.map((m, i) => (i === index ? { ...m, keywordIds: ids } : m)) })
-  const setSpotKeywords = (index: number, ids: string[]) =>
-    onChange({ ...catalog, spots: catalog.spots.map((s, i) => (i === index ? { ...s, keywordIds: ids } : s)) })
-
-  const cells = (name: string, selected: string[], set: (ids: string[]) => void) =>
-    catalog.keywords.map((keyword) => (
-      <td key={keyword.id} className={styles.cell}>
-        <input
-          type="checkbox"
-          aria-label={`${name} に ${keyword.label}`}
-          checked={selected.includes(keyword.id)}
-          onChange={(e) => set(toggle(selected, keyword.id, e.target.checked))}
-        />
-      </td>
-    ))
-
-  return (
-    <section className={styles.card}>
-      <h2 className={styles.heading}>キーワードの対応表</h2>
-      <p className={styles.note}>マスを押すと付け外しできます。キーワードの多い画像・スポットほど点数が高くなるので、数をそろえるのがおすすめです。</p>
-      <div className={styles.matrixScroll}>
-        <table className={styles.matrix}>
+      <div className={styles.tableScroll}>
+        <table className={styles.table}>
           <thead>
             <tr>
-              <th scope="col" className={styles.rowHead}>
-                名前
+              <th scope="col">表示名</th>
+              <th scope="col">使っている数</th>
+              <th scope="col">
+                <span className={styles.visuallyHidden}>操作</span>
               </th>
-              {catalog.keywords.map((keyword) => (
-                <th key={keyword.id} scope="col">
-                  {keyword.label}
-                </th>
-              ))}
-              <th scope="col">数</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <th scope="colgroup" colSpan={keywordIds.length + 2} className={styles.group}>
-                雰囲気画像
-              </th>
-            </tr>
-            {catalog.images.map((image, index) => (
-              <tr key={image.id}>
-                <th scope="row" className={styles.rowHead}>
-                  {image.label}
-                </th>
-                {cells(image.label, image.keywordIds, (ids) => setImageKeywords(index, ids))}
-                <td className={styles.cell}>{image.keywordIds.length}</td>
-              </tr>
-            ))}
-            <tr>
-              <th scope="colgroup" colSpan={keywordIds.length + 2} className={styles.group}>
-                スポット
-              </th>
-            </tr>
-            {spotsInImageOrder(catalog).map(({ spot, index }) => (
-              <tr key={spot.id}>
-                <th scope="row" className={styles.rowHead}>
-                  {spot.name}
-                  <span className={styles.sub}>{labelOf.get(spot.placeType)}</span>
-                </th>
-                {cells(spot.name, spot.keywordIds, (ids) => setSpotKeywords(index, ids))}
-                <td className={styles.cell}>{spot.keywordIds.length}</td>
-              </tr>
-            ))}
+            {catalog.keywords.map((keyword, index) => {
+              const users = keywordUsers(catalog, keyword.id)
+              return (
+                <tr key={keyword.id}>
+                  <td className={styles.nameCell}>
+                    <input
+                      className={styles.input}
+                      aria-label={`${keyword.id} の表示名`}
+                      value={keyword.label}
+                      onChange={(e) =>
+                        onChange({ ...catalog, keywords: catalog.keywords.map((k, i) => (i === index ? { ...k, label: e.target.value } : k)) })
+                      }
+                    />
+                    <code className={styles.id}>{keyword.id}</code>
+                  </td>
+                  <td className={users.length === 0 ? styles.zero : undefined} title={users.join('、')}>
+                    {users.length} か所
+                  </td>
+                  <td className={styles.actions}>
+                    <button
+                      type="button"
+                      className={styles.danger}
+                      disabled={users.length > 0}
+                      title={users.length > 0 ? `使われているので削除できません: ${users.join('、')}` : undefined}
+                      onClick={() => onChange({ ...catalog, keywords: catalog.keywords.filter((_, i) => i !== index) })}
+                    >
+                      削除
+                    </button>
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row" className={styles.rowHead}>
-                スポット数(画像数)
-              </th>
-              {keywordIds.map((id) => (
-                <td key={id} className={`${styles.cell} ${spotCounts[id] === 0 ? styles.zero : ''}`}>
-                  {spotCounts[id]}({imageCounts[id]})
-                </td>
-              ))}
-              <td />
-            </tr>
-          </tfoot>
         </table>
+      </div>
+      <div className={styles.add}>
+        <input className={styles.input} aria-label="新しいキーワードの id" placeholder="id(例: night)" value={id} onChange={(e) => setId(e.target.value)} />
+        <input className={styles.input} aria-label="新しいキーワードの表示名" placeholder="表示名(例: 夜景)" value={label} onChange={(e) => setLabel(e.target.value)} />
+        <button type="button" className={styles.ghost} disabled={id === '' || problem !== null || label.trim() === ''} onClick={add}>
+          ＋ キーワードを追加
+        </button>
+        {problem && <span className={styles.problem}>{problem}</span>}
       </div>
     </section>
   )

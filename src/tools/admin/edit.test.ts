@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog } from '../../application/tripSession'
-import { idProblem, imageUsers, keywordCounts, keywordUsers, move, nextSpotId, toggle } from './edit'
+import { groupSpots, idProblem, imageUsers, keywordCounts, keywordUsers, move, nextSpotId, toggle } from './edit'
 
 const catalog: Catalog = {
   keywords: [
@@ -50,5 +50,11 @@ describe('admin edit', () => {
 
   it('キーワードごとの件数を数え、使われていないものは 0 にする', () => {
     expect(keywordCounts(catalog.spots, ['nature', 'relax', 'unused'])).toEqual({ nature: 0, relax: 1, unused: 0 })
+  })
+
+  it('スポットを画像ごとにまとめ、もとの位置を持たせる', () => {
+    const groups = groupSpots(catalog)
+    expect(groups.map((g) => g.image.id)).toEqual(['waterside'])
+    expect(groups[0].spots.map((s) => s.index)).toEqual([0, 1])
   })
 })
