@@ -25,19 +25,35 @@ export function AdminPage() {
   const [status, setStatus] = useState<Status | null>(null)
   // 通信中に続けて押され、同じ保存が何回も飛ばないようにする
   const [saving, setSaving] = useState(false)
+  // 読み込んだ(保存した)ときのファイルの中身。外でファイルが変わっていたら上書きしないよう、保存に添える
+  const [base, setBase] = useState('')
+  // 数値として読めない座標の欄(「スポットの id:lat」の形)。ある間は保存させない
+  const [invalidFields, setInvalidFields] = useState<ReadonlySet<string>>(new Set())
 
   useEffect(() => {
     fetch(ENDPOINT)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`読み込めませんでした(${res.status})`))))
-      .then((json: unknown) => {
-        const loaded = parseCatalog(json)
+      .then((res) => (res.ok ? res.text() : Promise.reject(new Error(`読み込めませんでした(${res.status})`))))
+      .then((text) => {
+        const loaded = parseCatalog(JSON.parse(text))
         setCatalog(loaded)
         setSaved(JSON.stringify(loaded))
+        setBase(text)
       })
       .catch((error: unknown) => setStatus({ kind: 'error', text: message(error) }))
   }, [])
 
   const dirty = catalog !== null && JSON.stringify(catalog) !== saved
+  // 削除したスポットの欄は数えない
+  const invalidCount = catalog ? [...invalidFields].filter((key) => catalog.spots.some((s) => key.startsWith(`${s.id}:`))).length : 0
+
+  const setFieldInvalid = (key: string, invalid: boolean) =>
+    setInvalidFields((prev) => {
+      if (prev.has(key) === invalid) return prev
+      const next = new Set(prev)
+      if (invalid) next.add(key)
+      else next.delete(key)
+      return next
+    })
 
   // 閉じる・再読み込みで、保存していない変更を失わないように確かめる
   useEffect(() => {
@@ -54,7 +70,7 @@ export function AdminPage() {
   }
 
   const save = async () => {
-    if (!catalog || saving) return
+    if (!catalog || saving || invalidCount > 0) return
     setSaving(true)
     try {
       // サーバーでも同じ確認をするが、送る前に確かめて、理由をすぐ出す
@@ -62,9 +78,10 @@ export function AdminPage() {
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(catalog),
+        body: JSON.stringify({ base, catalog }),
       })
       if (!res.ok) throw new Error(await res.text())
+      setBase(await res.text())
       setSaved(JSON.stringify(catalog))
       setStatus({ kind: 'success', text: '保存しました。git diff src/data/catalog.json で確認してコミットしてください' })
     } catch (error) {
@@ -89,10 +106,16 @@ export function AdminPage() {
           ))}
         </nav>
         <div className={styles.saveBlock}>
-          <span className={styles.dirty} aria-live="polite">
-            {dirty ? '● 保存していない変更があります' : catalog ? '変更はありません' : ''}
+          <span className={`${styles.dirty} ${invalidCount > 0 ? styles.problem : ''}`} aria-live="polite">
+            {invalidCount > 0
+              ? `緯度・経度が数値でない欄が ${invalidCount} つあります`
+              : dirty
+                ? '● 保存していない変更があります'
+                : catalog
+                  ? '変更はありません'
+                  : ''}
           </span>
-          <button type="button" className={styles.primary} onClick={save} disabled={!dirty || saving}>
+          <button type="button" className={styles.primary} onClick={save} disabled={!dirty || saving || invalidCount > 0}>
             {saving ? '保存中…' : '保存'}
           </button>
         </div>
@@ -106,7 +129,7 @@ export function AdminPage() {
       {catalog && (
         <>
           <MatrixSection catalog={catalog} onChange={edit} />
-          <SpotSection catalog={catalog} onChange={edit} />
+          <SpotSection catalog={catalog} onChange={edit} onFieldInvalid={setFieldInvalid} />
           <ImageSection catalog={catalog} onChange={edit} />
           <KeywordSection catalog={catalog} onChange={edit} />
         </>
@@ -224,7 +247,7 @@ function MatrixSection({ catalog, onChange }: SectionProps) {
   )
 }
 
-function SpotSection({ catalog, onChange }: SectionProps) {
+function SpotSection({ catalog, onChange, onFieldInvalid }: SectionProps & { onFieldInvalid: (key: string, invalid: boolean) => void }) {
   // 地図は 1 件ずつ開く。全件分の地図を一度に読み込まないため
   const [mapOpen, setMapOpen] = useState<string | null>(null)
   const [chosenPlaceType, setNewPlaceType] = useState(catalog.images[0]?.placeType ?? '')
@@ -297,6 +320,7 @@ function SpotSection({ catalog, onChange }: SectionProps) {
                           label={`${spot.name} の緯度`}
                           value={spot.lat}
                           onChange={(lat) => update({ lat })}
+                          onInvalidChange={(invalid) => onFieldInvalid(`${spot.id}:lat`, invalid)}
                         />
                       </td>
                       <td>
@@ -304,6 +328,7 @@ function SpotSection({ catalog, onChange }: SectionProps) {
                           label={`${spot.name} の経度`}
                           value={spot.lng}
                           onChange={(lng) => update({ lng })}
+                          onInvalidChange={(invalid) => onFieldInvalid(`${spot.id}:lng`, invalid)}
                         />
                       </td>
                       <td className={styles.actions}>
@@ -519,12 +544,16 @@ type CoordinateInputProps = {
   label: string
   value: number
   onChange: (value: number) => void
+  // 数値として読めない状態になった・戻ったことを知らせる。親は、読めない欄がある間は保存させない
+  onInvalidChange: (invalid: boolean) => void
 }
 
+const isNumberText = (text: string) => text.trim() !== '' && Number.isFinite(Number(text))
+
 // 緯度・経度の入力。打っている途中(空、「-」だけ)は文字のまま持ち、数値として読めたときだけ反映する
-function CoordinateInput({ label, value, onChange }: CoordinateInputProps) {
+function CoordinateInput({ label, value, onChange, onInvalidChange }: CoordinateInputProps) {
   const [text, setText] = useState(String(value))
-  const invalid = text.trim() === '' || !Number.isFinite(Number(text))
+  const invalid = !isNumberText(text)
   return (
     <input
       className={`${styles.input} ${styles.number} ${invalid ? styles.invalid : ''}`}
@@ -533,9 +562,10 @@ function CoordinateInput({ label, value, onChange }: CoordinateInputProps) {
       aria-invalid={invalid}
       value={text}
       onChange={(e) => {
-        setText(e.target.value)
         const next = e.target.value
-        if (next.trim() !== '' && Number.isFinite(Number(next))) onChange(Number(next))
+        setText(next)
+        onInvalidChange(!isNumberText(next))
+        if (isNumberText(next)) onChange(Number(next))
       }}
     />
   )

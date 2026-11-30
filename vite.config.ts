@@ -18,14 +18,20 @@ function adminCatalog(): Plugin {
         try {
           if (req.method === 'GET') return reply(res, 200, await readFile(file, 'utf8'), 'application/json')
           if (req.method !== 'POST') return reply(res, 405, 'GET か POST だけ受け付けます')
-          // 開いている別のサイトから localhost に送られて、ファイルを書き換えられるのを防ぐ
-          if (!isSameOrigin(req)) return reply(res, 403, '開発サーバーのページからだけ保存できます')
+          // この端末からだけ受け付ける(--host で LAN に出しても、ほかの端末からは書き換えられない)。
+          // さらに、開いている別のサイトから localhost に送られて書き換えられるのも防ぐ
+          if (!isLoopback(req) || !isSameOrigin(req)) return reply(res, 403, 'この端末の開発サーバーのページからだけ保存できます')
 
-          let input: unknown
+          // base は管理画面が読み込んだときの中身。そのあとファイルが変わっていたら(pull など)、上書きしない
+          let input: { base?: unknown; catalog?: unknown }
           try {
             input = JSON.parse(await readBody(req))
           } catch (error) {
             return reply(res, 400, error instanceof Error ? error.message : String(error))
+          }
+          if (typeof input?.base !== 'string') return reply(res, 400, 'base(読み込んだときの中身)がありません')
+          if (input.base !== (await readFile(file, 'utf8'))) {
+            return reply(res, 409, 'ファイルが外で変わっています。再読み込みしてください(いまの編集は失われます)')
           }
           // アプリと同じ確認を通す。src は tsconfig の設定が違うので、型ごと import せず vite 経由で読み込む
           const { parseCatalog } = (await server.ssrLoadModule('/src/infrastructure/catalog.ts')) as {
@@ -33,18 +39,24 @@ function adminCatalog(): Plugin {
           }
           let catalog: unknown
           try {
-            catalog = parseCatalog(input)
+            catalog = parseCatalog(input.catalog)
           } catch (error) {
             return reply(res, 400, error instanceof Error ? error.message : String(error))
           }
-          await writeFile(file, JSON.stringify(catalog, null, 2) + '\n')
-          reply(res, 204)
+          const content = JSON.stringify(catalog, null, 2) + '\n'
+          await writeFile(file, content)
+          // 書いた中身を返し、次の保存の base にしてもらう
+          reply(res, 200, content, 'application/json')
         } catch (error) {
           reply(res, 500, error instanceof Error ? error.message : String(error))
         }
       })
     },
   }
+}
+
+function isLoopback(req: IncomingMessage) {
+  return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '')
 }
 
 function isSameOrigin(req: IncomingMessage) {
