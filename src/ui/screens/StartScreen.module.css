@@ -85,3 +85,16 @@
   margin-top: auto;
   padding-top: 24px;
 }
+
+/* 背景の薄い下端に来るので、白ではなく濃い文字にする */
+.credit {
+  margin-top: 12px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.credit a {
+  color: inherit;
+}

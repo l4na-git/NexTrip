@@ -1,5 +1,6 @@
 import { Button } from '../components/Button'
 import { CameraPreview } from '../components/CameraPreview'
+import { FaceEmoji } from '../components/FaceEmoji'
 import { Screen } from '../components/Screen'
 import { ScreenHeader } from '../components/ScreenHeader'
 import type { CameraErrorReason, CameraState } from '../hooks/useCamera'
@@ -124,6 +125,7 @@ export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, on
           </div>
         </section>
         <CameraPreview {...camera} placeholder="カメラを起動中…" onVideo={onVideo} glow={smileStart?.id} className={styles.preview} />
+        <FaceEmoji smileStart={smileStart} />
       </div>
     </Screen>
   )

@@ -1,0 +1,226 @@
+{
+  "keywords": [
+    {
+      "id": "nature",
+      "label": "自然"
+    },
+    {
+      "id": "scenic",
+      "label": "絶景"
+    },
+    {
+      "id": "relax",
+      "label": "のんびり"
+    },
+    {
+      "id": "lively",
+      "label": "にぎやか"
+    },
+    {
+      "id": "retro",
+      "label": "歴史・レトロ"
+    },
+    {
+      "id": "art",
+      "label": "アート・学び"
+    },
+    {
+      "id": "active",
+      "label": "アクティブ"
+    },
+    {
+      "id": "gourmet",
+      "label": "グルメ"
+    }
+  ],
+  "images": [
+    {
+      "id": "waterside",
+      "label": "川・湖・海",
+      "image": {
+        "src": null
+      },
+      "keywordIds": [
+        "nature",
+        "relax"
+      ]
+    },
+    {
+      "id": "gourmet",
+      "label": "カフェ・レストラン・食べ歩き",
+      "image": {
+        "src": null
+      },
+      "keywordIds": [
+        "gourmet",
+        "lively"
+      ]
+    },
+    {
+      "id": "mountain",
+      "label": "山・森・高原",
+      "image": {
+        "src": null
+      },
+      "keywordIds": [
+        "nature",
+        "scenic"
+      ]
+    },
+    {
+      "id": "culture",
+      "label": "歴史・文化",
+      "image": {
+        "src": null
+      },
+      "keywordIds": [
+        "retro",
+        "art"
+      ]
+    },
+    {
+      "id": "activity",
+      "label": "アクティビティ",
+      "image": {
+        "src": null
+      },
+      "keywordIds": [
+        "lively",
+        "active"
+      ]
+    },
+    {
+      "id": "onsen",
+      "label": "温泉・スパ・サウナ",
+      "image": {
+        "src": null
+      },
+      "keywordIds": [
+        "relax",
+        "retro"
+      ]
+    }
+  ],
+  "spots": [
+    {
+      "id": "1",
+      "name": "彩湖・道満グリーンパーク",
+      "keywordIds": [
+        "scenic",
+        "active"
+      ],
+      "lat": 35.825075,
+      "lng": 139.624474
+    },
+    {
+      "id": "2",
+      "name": "野火止用水",
+      "keywordIds": [
+        "nature",
+        "relax"
+      ],
+      "lat": 35.793886,
+      "lng": 139.559386
+    },
+    {
+      "id": "3",
+      "name": "七ツ梅酒造跡",
+      "keywordIds": [
+        "retro",
+        "gourmet"
+      ],
+      "lat": 36.195484,
+      "lng": 139.278518
+    },
+    {
+      "id": "4",
+      "name": "ふっかちゃん横丁",
+      "keywordIds": [
+        "lively",
+        "gourmet"
+      ],
+      "lat": 36.194124,
+      "lng": 139.282276
+    },
+    {
+      "id": "5",
+      "name": "道の駅みなの",
+      "keywordIds": [
+        "relax",
+        "gourmet"
+      ],
+      "lat": 36.076959,
+      "lng": 139.10965
+    },
+    {
+      "id": "6",
+      "name": "鐘撞堂山",
+      "keywordIds": [
+        "nature",
+        "scenic"
+      ],
+      "lat": 36.136551,
+      "lng": 139.19157
+    },
+    {
+      "id": "7",
+      "name": "平林寺",
+      "keywordIds": [
+        "scenic",
+        "retro"
+      ],
+      "lat": 35.789845,
+      "lng": 139.560181
+    },
+    {
+      "id": "8",
+      "name": "大宮盆栽村",
+      "keywordIds": [
+        "retro",
+        "art"
+      ],
+      "lat": 35.926751,
+      "lng": 139.633251
+    },
+    {
+      "id": "9",
+      "name": "リリアパーク（川口西公園）",
+      "keywordIds": [
+        "relax",
+        "art"
+      ],
+      "lat": 35.803723,
+      "lng": 139.715085
+    },
+    {
+      "id": "10",
+      "name": "川口市立グリーンセンター",
+      "keywordIds": [
+        "nature",
+        "lively"
+      ],
+      "lat": 35.846157,
+      "lng": 139.726272
+    },
+    {
+      "id": "11",
+      "name": "深谷グリーンパーク",
+      "keywordIds": [
+        "lively",
+        "active"
+      ],
+      "lat": 36.177884,
+      "lng": 139.249818
+    },
+    {
+      "id": "12",
+      "name": "百観音温泉",
+      "keywordIds": [
+        "relax",
+        "retro"
+      ],
+      "lat": 36.091497,
+      "lng": 139.676958
+    }
+  ]
+}

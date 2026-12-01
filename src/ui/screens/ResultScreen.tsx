@@ -1,5 +1,5 @@
 import { Button } from '../components/Button'
-import { Placeholder } from '../components/Placeholder'
+import { OsmMap } from '../components/OsmMap'
 import { Screen } from '../components/Screen'
 import { ScreenHeader } from '../components/ScreenHeader'
 import type { Spot } from '../../domain/model'
@@ -36,7 +36,7 @@ export function ResultScreen({ spot, onRestart }: Props) {
             </Button>
           </div>
         </section>
-        <Placeholder label="［ 地図・目的地ピン ］" className={styles.map} />
+        <OsmMap lat={spot.lat} lng={spot.lng} title={`${spot.name}の地図`} className={styles.map} />
       </div>
       {/* 計測結果を捨てる操作なので、「地図を開く」から離れた右下に、目立ちすぎないサブの見た目で置く */}
       <div className={styles.footer}>
