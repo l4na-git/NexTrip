@@ -124,7 +124,7 @@ export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, on
             )}
           </div>
         </section>
-        <CameraPreview {...camera} placeholder="カメラを起動中…" onVideo={onVideo} className={styles.preview} />
+        <CameraPreview {...camera} placeholder="カメラを起動中…" onVideo={onVideo} glow={smileStart?.id} className={styles.preview} />
         <FaceEmoji smileStart={smileStart} />
       </div>
     </Screen>

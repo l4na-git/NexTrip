@@ -79,6 +79,7 @@ export function CandidateScreen({
             placeholder="ライブカメラ映像"
             variant="outline"
             onVideo={onVideo}
+            glow={smileStart?.id}
             radius={12}
             className={styles.camera}
           />
