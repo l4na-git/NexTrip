@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
 import { CameraPreview } from '../components/CameraPreview'
 import { FaceEmoji } from '../components/FaceEmoji'
@@ -5,6 +6,7 @@ import { Screen } from '../components/Screen'
 import { ScreenHeader } from '../components/ScreenHeader'
 import type { CameraErrorReason, CameraState } from '../hooks/useCamera'
 import { canStartCandidate } from '../../application/cameraGate'
+import { COUNTDOWN_SECONDS } from '../../application/timing'
 import type { SmileMeterStatus } from '../hooks/useSmileMeter'
 import type { SmileStart } from '../hooks/useImageReaction'
 import styles from './CheckScreen.module.css'
@@ -57,6 +59,21 @@ type Props = {
 export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, onConfirm, onRetryCamera, onBack }: Props) {
   const guide = camera.error ? cameraErrorGuides[camera.reason ?? 'unknown'] : null
   const canStart = canStartCandidate(camera, detector === 'ready')
+  // 「はじめる」のあと、準備する間を取るために数える。null は数えていないとき
+  const [count, setCount] = useState<number | null>(null)
+  // 数えている途中でカメラや検出が使えなくなったら、数えるのをやめる(描画中に state を合わせる)
+  if (count !== null && !canStart) setCount(null)
+
+  useEffect(() => {
+    if (count === null) return
+    if (count === 0) {
+      onConfirm()
+      return
+    }
+    const timer = window.setTimeout(() => setCount(count - 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [count, onConfirm])
+
   return (
     <Screen orientation="landscape">
       <ScreenHeader />
@@ -112,12 +129,17 @@ export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, on
                   <Button onClick={onRetry}>もう一度読み込む</Button>
                 </div>
               </>
+            ) : count !== null ? (
+              // 数えている途中は、止めて確認に戻れるだけにする
+              <Button variant="soft" onClick={() => setCount(null)}>
+                やめる
+              </Button>
             ) : (
               <div className={`${styles.buttons} ${styles.split}`}>
                 <Button variant="soft" onClick={onBack}>
                   やめる
                 </Button>
-                <Button disabled={!canStart} onClick={onConfirm}>
+                <Button disabled={!canStart} onClick={() => setCount(COUNTDOWN_SECONDS)}>
                   {canStart ? 'はじめる' : '準備中…'}
                 </Button>
               </div>
@@ -125,6 +147,11 @@ export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, on
           </div>
         </section>
         <CameraPreview {...camera} placeholder="カメラを起動中…" onVideo={onVideo} glow={smileStart?.id} className={styles.preview} />
+        {count !== null && count > 0 && (
+          <p key={count} className={styles.countdown} aria-live="assertive">
+            {count}
+          </p>
+        )}
         <FaceEmoji smileStart={smileStart} />
       </div>
     </Screen>

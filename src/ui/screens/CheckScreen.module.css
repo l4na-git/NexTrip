@@ -72,6 +72,38 @@
   line-height: 21px;
 }
 
+/* プレビューと同じマスに重ね、映像を見ながら数字が読めるようにする */
+.countdown {
+  grid-column: 2;
+  grid-row: 1;
+  place-self: center;
+  z-index: 1;
+  font-size: 120px;
+  line-height: 1;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 16px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+  animation: count-pop 1s ease-out;
+}
+
+@keyframes count-pop {
+  from {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown {
+    animation: none;
+  }
+}
+
 .action {
   display: flex;
   flex-direction: column;
@@ -146,5 +178,10 @@
 
   .preview {
     min-height: 160px;
+  }
+
+  .countdown {
+    grid-column: 1;
+    grid-row: 2;
   }
 }
