@@ -1,4 +1,5 @@
-export type PlaceType = 'waterside' | 'gourmet' | 'mountain' | 'culture' | 'activity' | 'onsen'
+// 場所タイプ(川・湖・海など)。種類はデータ(画像)で決める。スポットの placeType は、どれかの画像の placeType を指す
+export type PlaceType = string
 
 export type Keyword = {
   id: string
