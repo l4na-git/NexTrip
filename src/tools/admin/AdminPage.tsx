@@ -567,6 +567,12 @@ const isNumberText = (text: string) => text.trim() !== '' && Number.isFinite(Num
 function CoordinateInput({ label, value, onChange, onInvalidChange }: CoordinateInputProps) {
   const [text, setText] = useState(String(value))
   const invalid = !isNumberText(text)
+  // 行ごと消えたら「読めない」も取り下げる。残すと、同じ id で追加した行に引き継がれて保存できなくなる
+  const report = useRef(onInvalidChange)
+  useEffect(() => {
+    report.current = onInvalidChange
+  })
+  useEffect(() => () => report.current(false), [])
   return (
     <input
       className={`${styles.input} ${styles.number} ${invalid ? styles.invalid : ''}`}
