@@ -61,6 +61,7 @@ function photo(value: unknown, at: string): Photo {
   if (p.licenseUrl !== null && p.licenseUrl !== undefined) url(p.licenseUrl, `${at}.licenseUrl`)
   return {
     src: url(p.src, `${at}.src`),
+    title: text(p.title, `${at}.title`),
     author: text(p.author, `${at}.author`),
     license: text(p.license, `${at}.license`),
     licenseUrl: (p.licenseUrl as string | null | undefined) ?? null,

@@ -17,7 +17,7 @@ const spot = (id: string, keywordIds: string[]): Spot => ({
 
 describe('toCandidateCards', () => {
   it('写真があれば渡し、なければ null にする', () => {
-    const photo = { src: 'https://x/a.jpg', author: '撮影者', license: 'CC BY 4.0', licenseUrl: null, sourceUrl: 'https://x/File:a' }
+    const photo = { src: 'https://x/a.jpg', title: 'A', author: '撮影者', license: 'CC BY 4.0', licenseUrl: null, sourceUrl: 'https://x/File:a' }
     const cards = toCandidateCards(
       [
         { spot: { ...spot('s1', []), photo }, interest: 0 },

@@ -603,7 +603,7 @@ function PhotoPicker({ name, current, onPick }: PhotoPickerProps) {
                 <button type="button" className={`${styles.photoOption} ${chosen ? styles.chosen : ''}`} aria-pressed={chosen} onClick={() => onPick(photo)}>
                   <img src={photo.src} alt="" loading="lazy" />
                   <span className={styles.credit}>
-                    {photo.author} / {photo.license}
+                    {photo.title} / {photo.author} / {photo.license}
                   </span>
                 </button>
                 <a className={styles.credit} href={photo.sourceUrl} target="_blank" rel="noreferrer">

@@ -16,6 +16,8 @@ export type AtmosphereImage = {
 // スポットの写真。Wikimedia Commons などから選び、出典の表示に要る情報も持つ
 export type Photo = {
   src: string
+  // 作品のタイトル。CC BY-SA 3.0 では、付いていれば出典に出す必要がある
+  title: string
   author: string
   license: string
   licenseUrl: string | null

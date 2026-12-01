@@ -46,7 +46,7 @@ async function commons(params: Record<string, string>): Promise<Photo[]> {
     prop: 'imageinfo',
     iiprop: 'url|extmetadata|mime',
     iiurlwidth: String(THUMB_WIDTH),
-    iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl',
+    iiextmetadatafilter: 'ObjectName|Artist|LicenseShortName|LicenseUrl',
   })
   return toPhotos(json)
 }
@@ -70,6 +70,7 @@ export function toPhoto(info: ImageInfo): Photo | null {
   return {
     // 計測用のクエリ(utm_*)は保存しない
     src: withoutQuery(info.thumburl),
+    title: plainText(info.extmetadata?.ObjectName?.value) || fileTitle(info.descriptionurl),
     author,
     license,
     licenseUrl: licenseUrl ? licenseUrl.replace(/^(https?:)?\/\//, 'https://') : null,
@@ -90,6 +91,12 @@ function plainText(value: unknown): string {
     .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+// タイトルが登録されていないときは、ファイル名(拡張子を除く)をタイトルにする
+function fileTitle(descriptionUrl: string) {
+  const name = decodeURIComponent(descriptionUrl.split('/').pop() ?? '')
+  return name.replace(/^File:/, '').replace(/\.[^.]+$/, '').replace(/_/g, ' ')
 }
 
 function withoutQuery(url: string) {

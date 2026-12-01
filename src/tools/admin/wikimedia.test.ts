@@ -7,6 +7,7 @@ const info = (name: string, patch: object = {}) => ({
   descriptionurl: `https://commons.wikimedia.org/wiki/File:${name}`,
   mime: 'image/jpeg',
   extmetadata: {
+    ObjectName: { value: '平林寺の山門' },
     Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Zeimusu">Zeimusu</a> &amp; friends' },
     LicenseShortName: { value: 'CC BY-SA 3.0' },
     LicenseUrl: { value: 'http://creativecommons.org/licenses/by-sa/3.0/' },
@@ -18,6 +19,7 @@ describe('wikimedia', () => {
   it('imageinfo を写真にする(作者は文字だけ、URL は計測用のクエリなし・https)', () => {
     expect(toPhoto(info('A.jpg'))).toEqual({
       src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/A.jpg/960px-A.jpg',
+      title: '平林寺の山門',
       author: 'Zeimusu & friends',
       license: 'CC BY-SA 3.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
@@ -29,6 +31,12 @@ describe('wikimedia', () => {
     expect(toPhoto(info('A.svg', { mime: 'image/svg+xml' }))).toBeNull()
     expect(toPhoto(info('A.jpg', { extmetadata: { LicenseShortName: { value: 'CC0' } } }))).toBeNull()
     expect(toPhoto(info('A.jpg', { thumburl: undefined }))).toBeNull()
+  })
+
+  it('タイトルが登録されていなければ、ファイル名をタイトルにする', () => {
+    const { Artist, LicenseShortName } = info('A.jpg').extmetadata
+    const photo = toPhoto(info('Heirinji_inner%20gate.jpg', { extmetadata: { Artist, LicenseShortName } }))
+    expect(photo?.title).toBe('Heirinji inner gate')
   })
 
   it('ライセンスの URL がなければ null にする', () => {

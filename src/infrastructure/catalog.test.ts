@@ -17,6 +17,7 @@ describe('parseCatalog', () => {
 
   const photo = {
     src: 'https://upload.wikimedia.org/a.jpg',
+    title: '平林寺の山門',
     author: '撮影者',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
@@ -39,6 +40,7 @@ describe('parseCatalog', () => {
     ['存在しないキーワード', () => ({ ...valid(), keywords: [valid().keywords[0]] }), '"relax" が keywords にありません'],
     ['範囲外の緯度', () => ({ ...valid(), spots: [{ ...valid().spots[0], lat: 135 }] }), 'spots[0](野火止用水).lat'],
     ['http の写真', () => ({ ...valid(), spots: [{ ...valid().spots[0], photo: { ...photo, src: 'http://x/a.jpg' } }] }), 'spots[0](野火止用水).photo.src'],
+    ['タイトルのない写真', () => ({ ...valid(), spots: [{ ...valid().spots[0], photo: { ...photo, title: ' ' } }] }), 'spots[0](野火止用水).photo.title'],
     ['作者のない写真', () => ({ ...valid(), spots: [{ ...valid().spots[0], photo: { ...photo, author: '' } }] }), 'spots[0](野火止用水).photo.author'],
     ['数値でない経度', () => ({ ...valid(), spots: [{ ...valid().spots[0], lng: '139' }] }), 'spots[0](野火止用水).lng'],
   ])('%s は理由つきで拒否する', (_, input, message) => {
