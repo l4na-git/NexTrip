@@ -8,9 +8,8 @@ const keywords: Keyword[] = [
   { id: 'c', label: 'C' },
 ]
 
-const image = (id: AtmosphereImage['placeType'], keywordIds: string[]): AtmosphereImage => ({
+const image = (id: string, keywordIds: string[]): AtmosphereImage => ({
   id,
-  placeType: id,
   label: id,
   image: { src: null },
   keywordIds,

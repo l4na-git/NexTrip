@@ -36,7 +36,6 @@
   "images": [
     {
       "id": "waterside",
-      "placeType": "waterside",
       "label": "川・湖・海",
       "image": {
         "src": null
@@ -48,7 +47,6 @@
     },
     {
       "id": "gourmet",
-      "placeType": "gourmet",
       "label": "カフェ・レストラン・食べ歩き",
       "image": {
         "src": null
@@ -60,7 +58,6 @@
     },
     {
       "id": "mountain",
-      "placeType": "mountain",
       "label": "山・森・高原",
       "image": {
         "src": null
@@ -72,7 +69,6 @@
     },
     {
       "id": "culture",
-      "placeType": "culture",
       "label": "歴史・文化",
       "image": {
         "src": null
@@ -84,7 +80,6 @@
     },
     {
       "id": "activity",
-      "placeType": "activity",
       "label": "アクティビティ",
       "image": {
         "src": null
@@ -96,7 +91,6 @@
     },
     {
       "id": "onsen",
-      "placeType": "onsen",
       "label": "温泉・スパ・サウナ",
       "image": {
         "src": null
@@ -111,7 +105,6 @@
     {
       "id": "1",
       "name": "彩湖・道満グリーンパーク",
-      "placeType": "waterside",
       "keywordIds": [
         "scenic",
         "active"
@@ -122,7 +115,6 @@
     {
       "id": "2",
       "name": "野火止用水",
-      "placeType": "waterside",
       "keywordIds": [
         "nature",
         "relax"
@@ -133,7 +125,6 @@
     {
       "id": "3",
       "name": "七ツ梅酒造跡",
-      "placeType": "gourmet",
       "keywordIds": [
         "retro",
         "gourmet"
@@ -144,7 +135,6 @@
     {
       "id": "4",
       "name": "ふっかちゃん横丁",
-      "placeType": "gourmet",
       "keywordIds": [
         "lively",
         "gourmet"
@@ -155,7 +145,6 @@
     {
       "id": "5",
       "name": "道の駅みなの",
-      "placeType": "gourmet",
       "keywordIds": [
         "relax",
         "gourmet"
@@ -166,7 +155,6 @@
     {
       "id": "6",
       "name": "鐘撞堂山",
-      "placeType": "mountain",
       "keywordIds": [
         "nature",
         "scenic"
@@ -177,7 +165,6 @@
     {
       "id": "7",
       "name": "平林寺",
-      "placeType": "culture",
       "keywordIds": [
         "scenic",
         "retro"
@@ -188,7 +175,6 @@
     {
       "id": "8",
       "name": "大宮盆栽村",
-      "placeType": "culture",
       "keywordIds": [
         "retro",
         "art"
@@ -199,7 +185,6 @@
     {
       "id": "9",
       "name": "リリアパーク（川口西公園）",
-      "placeType": "culture",
       "keywordIds": [
         "relax",
         "art"
@@ -210,7 +195,6 @@
     {
       "id": "10",
       "name": "川口市立グリーンセンター",
-      "placeType": "activity",
       "keywordIds": [
         "nature",
         "lively"
@@ -221,7 +205,6 @@
     {
       "id": "11",
       "name": "深谷グリーンパーク",
-      "placeType": "activity",
       "keywordIds": [
         "lively",
         "active"
@@ -232,7 +215,6 @@
     {
       "id": "12",
       "name": "百観音温泉",
-      "placeType": "onsen",
       "keywordIds": [
         "relax",
         "retro"

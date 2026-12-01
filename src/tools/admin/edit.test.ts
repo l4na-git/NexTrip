@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog } from '../../application/tripSession'
-import { groupSpots, idProblem, imageUsers, keywordCounts, keywordUsers, move, nextSpotId, toggle } from './edit'
+import { idProblem, keywordCounts, keywordUsers, move, nextSpotId, toggle } from './edit'
 
 const catalog: Catalog = {
   keywords: [
     { id: 'nature', label: '自然' },
     { id: 'relax', label: 'のんびり' },
   ],
-  images: [{ id: 'waterside', placeType: 'waterside', label: '川・湖・海', image: { src: null }, keywordIds: ['nature'] }],
+  images: [{ id: 'waterside', label: '川・湖・海', image: { src: null }, keywordIds: ['nature'] }],
   spots: [
-    { id: '1', name: '野火止用水', placeType: 'waterside', keywordIds: ['relax'], lat: 35.79, lng: 139.55 },
-    { id: '3', name: '彩湖', placeType: 'waterside', keywordIds: [], lat: 35.82, lng: 139.62 },
+    { id: '1', name: '野火止用水', keywordIds: ['relax'], lat: 35.79, lng: 139.55 },
+    { id: '3', name: '彩湖', keywordIds: [], lat: 35.82, lng: 139.62 },
   ],
 }
 
@@ -19,10 +19,6 @@ describe('admin edit', () => {
     expect(keywordUsers(catalog, 'nature')).toEqual(['画像「川・湖・海」'])
     expect(keywordUsers(catalog, 'relax')).toEqual(['スポット「野火止用水」'])
     expect(keywordUsers(catalog, 'unused')).toEqual([])
-  })
-
-  it('画像に属しているスポットを挙げる', () => {
-    expect(imageUsers(catalog, 'waterside')).toEqual(['野火止用水', '彩湖'])
   })
 
   it('id の形と重複を確かめる', () => {
@@ -50,11 +46,5 @@ describe('admin edit', () => {
 
   it('キーワードごとの件数を数え、使われていないものは 0 にする', () => {
     expect(keywordCounts(catalog.spots, ['nature', 'relax', 'unused'])).toEqual({ nature: 0, relax: 1, unused: 0 })
-  })
-
-  it('スポットを画像ごとにまとめ、もとの位置を持たせる', () => {
-    const groups = groupSpots(catalog)
-    expect(groups.map((g) => g.image.id)).toEqual(['waterside'])
-    expect(groups[0].spots.map((s) => s.index)).toEqual([0, 1])
   })
 })

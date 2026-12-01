@@ -22,7 +22,6 @@ const keywords: Keyword[] = [
 
 const image = (id: string, keywordIds: string[]): AtmosphereImage => ({
   id,
-  placeType: 'waterside',
   label: id,
   image: { src: null },
   keywordIds,
@@ -31,7 +30,6 @@ const image = (id: string, keywordIds: string[]): AtmosphereImage => ({
 const spot = (id: string, keywordIds: string[]): Spot => ({
   id,
   name: id,
-  placeType: 'waterside',
   keywordIds,
   lat: 0,
   lng: 0,

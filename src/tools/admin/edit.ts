@@ -13,11 +13,6 @@ export function keywordUsers(catalog: Catalog, keywordId: string): string[] {
   ]
 }
 
-// 画像に属しているスポットの名前
-export function imageUsers(catalog: Catalog, placeType: string): string[] {
-  return catalog.spots.filter((s) => s.placeType === placeType).map((s) => s.name)
-}
-
 // 足そうとしている id の問題。問題がなければ null
 export function idProblem(id: string, existing: string[]): string | null {
   if (!ID_PATTERN.test(id)) return 'id は英小文字・数字・ハイフンで書いてください'
@@ -25,7 +20,7 @@ export function idProblem(id: string, existing: string[]): string | null {
   return null
 }
 
-// スポットの id は、まだ使われていない一番小さい番号(文字列)。画像の種類を変えても名前とずれないよう、種類は含めない
+// スポットの id は、まだ使われていない一番小さい番号(文字列)
 export function nextSpotId(catalog: Catalog): string {
   const ids = new Set(catalog.spots.map((s) => s.id))
   let n = 1
@@ -53,10 +48,3 @@ export function keywordCounts(items: { keywordIds: string[] }[], keywordIds: str
   return Object.fromEntries(keywordIds.map((id) => [id, items.filter((item) => item.keywordIds.includes(id)).length]))
 }
 
-// 画像の並びで、その画像に属するスポットをまとめる。index は catalog.spots の中の位置(書き換えに使う)。保存する並びは変えない
-export function groupSpots(catalog: Catalog) {
-  return catalog.images.map((image) => ({
-    image,
-    spots: catalog.spots.map((spot, index) => ({ spot, index })).filter(({ spot }) => spot.placeType === image.placeType),
-  }))
-}
