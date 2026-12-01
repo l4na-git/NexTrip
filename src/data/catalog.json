@@ -110,7 +110,15 @@
         "active"
       ],
       "lat": 35.825075,
-      "lng": 139.624474
+      "lng": 139.624474,
+      "photo": {
+        "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/%E9%81%93%E6%BB%BFGreen_Park.jpg/960px-%E9%81%93%E6%BB%BFGreen_Park.jpg",
+        "title": "道滿Green Park",
+        "author": "Syced",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E9%81%93%E6%BB%BFGreen_Park.jpg"
+      }
     },
     {
       "id": "2",
@@ -120,7 +128,15 @@
         "relax"
       ],
       "lat": 35.793886,
-      "lng": 139.559386
+      "lng": 139.559386,
+      "photo": {
+        "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/%E9%87%8E%E7%81%AB%E6%AD%A2%E7%94%A8%E6%B0%B4_01.jpg/960px-%E9%87%8E%E7%81%AB%E6%AD%A2%E7%94%A8%E6%B0%B4_01.jpg",
+        "title": "野火止用水 01",
+        "author": "Tanuki",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E9%87%8E%E7%81%AB%E6%AD%A2%E7%94%A8%E6%B0%B4_01.jpg"
+      }
     },
     {
       "id": "3",
@@ -130,7 +146,15 @@
         "gourmet"
       ],
       "lat": 36.195484,
-      "lng": 139.278518
+      "lng": 139.278518,
+      "photo": {
+        "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/%E4%B8%83%E3%83%84%E6%A2%85%E9%85%92%E9%80%A0_%2815590303542%29.jpg/960px-%E4%B8%83%E3%83%84%E6%A2%85%E9%85%92%E9%80%A0_%2815590303542%29.jpg",
+        "title": "七ツ梅酒造 (15590303542)",
+        "author": "haru__q",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E4%B8%83%E3%83%84%E6%A2%85%E9%85%92%E9%80%A0_(15590303542).jpg"
+      }
     },
     {
       "id": "4",
@@ -140,7 +164,15 @@
         "gourmet"
       ],
       "lat": 36.194124,
-      "lng": 139.282276
+      "lng": 139.282276,
+      "photo": {
+        "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Fukkachan_Yokocho.JPG/960px-Fukkachan_Yokocho.JPG",
+        "title": "Fukkachan Yokocho",
+        "author": "Abasaa",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fukkachan_Yokocho.JPG"
+      }
     },
     {
       "id": "5",
@@ -150,7 +182,15 @@
         "gourmet"
       ],
       "lat": 36.076959,
-      "lng": 139.10965
+      "lng": 139.10965,
+      "photo": {
+        "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Michinoeki_Minano.JPG/960px-Michinoeki_Minano.JPG",
+        "title": "Michinoeki Minano",
+        "author": "アラツク",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Michinoeki_Minano.JPG"
+      }
     },
     {
       "id": "6",
@@ -170,7 +210,15 @@
         "retro"
       ],
       "lat": 35.789845,
-      "lng": 139.560181
+      "lng": 139.560181,
+      "photo": {
+        "src": "https://upload.wikimedia.org/wikipedia/commons/9/9c/%E5%B9%B3%E6%9E%97%E5%AF%BA_-_panoramio.jpg",
+        "title": "平林寺 - panoramio",
+        "author": "arashio1",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E5%B9%B3%E6%9E%97%E5%AF%BA_-_panoramio.jpg"
+      }
     },
     {
       "id": "8",
@@ -180,7 +228,15 @@
         "art"
       ],
       "lat": 35.926751,
-      "lng": 139.633251
+      "lng": 139.633251,
+      "photo": {
+        "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/OmiyaBonsaiVillage_%C5%8Cmiya-Bonsai-Art-Museum_001.jpg/960px-OmiyaBonsaiVillage_%C5%8Cmiya-Bonsai-Art-Museum_001.jpg",
+        "title": "OmiyaBonsaiVillage Ōmiya-Bonsai-Art-Museum 001",
+        "author": "TypeZero",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:OmiyaBonsaiVillage_%C5%8Cmiya-Bonsai-Art-Museum_001.jpg"
+      }
     },
     {
       "id": "9",
@@ -190,7 +246,15 @@
         "art"
       ],
       "lat": 35.803723,
-      "lng": 139.715085
+      "lng": 139.715085,
+      "photo": {
+        "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Kawaguchi-Nishi_Park.jpg/960px-Kawaguchi-Nishi_Park.jpg",
+        "title": "Kawaguchi-Nishi Park",
+        "author": "Souka Kinmei",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kawaguchi-Nishi_Park.jpg"
+      }
     },
     {
       "id": "10",
@@ -200,7 +264,15 @@
         "lively"
       ],
       "lat": 35.846157,
-      "lng": 139.726272
+      "lng": 139.726272,
+      "photo": {
+        "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Kawaguchi_greencenter_fountain.jpg/960px-Kawaguchi_greencenter_fountain.jpg",
+        "title": "Kawaguchi greencenter fountain",
+        "author": "ぺいぺい",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kawaguchi_greencenter_fountain.jpg"
+      }
     },
     {
       "id": "11",
@@ -210,7 +282,15 @@
         "active"
       ],
       "lat": 36.177884,
-      "lng": 139.249818
+      "lng": 139.249818,
+      "photo": {
+        "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Aqua_Paradise_PATIO.JPG/960px-Aqua_Paradise_PATIO.JPG",
+        "title": "Aqua Paradise PATIO",
+        "author": "M yanagisawa",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aqua_Paradise_PATIO.JPG"
+      }
     },
     {
       "id": "12",
@@ -220,7 +300,15 @@
         "retro"
       ],
       "lat": 36.091497,
-      "lng": 139.676958
+      "lng": 139.676958,
+      "photo": {
+        "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/100kannon-onsen.jpg/960px-100kannon-onsen.jpg",
+        "title": "100kannon-onsen",
+        "author": "妖精書士",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:100kannon-onsen.jpg"
+      }
     }
   ]
 }

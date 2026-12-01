@@ -1,5 +1,5 @@
 import type { Catalog } from '../application/tripSession'
-import type { AtmosphereImage, Keyword, Spot } from '../domain/model'
+import type { AtmosphereImage, Keyword, Photo, Spot } from '../domain/model'
 
 // catalog.json の中身を確かめて Catalog にする。アプリの読み込みと、管理画面からの保存の両方で使う。
 // 不正なら、どこが悪いか分かるメッセージで throw する
@@ -25,13 +25,15 @@ export function parseCatalog(json: unknown): Catalog {
   const spots = list(root.spots, 'spots').map((item, i): Spot => {
     const s = record(item, `spots[${i}]`)
     const at = where('spots', i, s.name)
-    return {
+    const spot: Spot = {
       id: text(s.id, `${at}.id`),
       name: text(s.name, `${at}.name`),
       keywordIds: texts(s.keywordIds, `${at}.keywordIds`),
       lat: between(s.lat, -90, 90, `${at}.lat`),
       lng: between(s.lng, -180, 180, `${at}.lng`),
     }
+    if (s.photo !== undefined && s.photo !== null) spot.photo = photo(s.photo, `${at}.photo`)
+    return spot
   })
 
   if (images.length === 0) throw new Error('images が空です')
@@ -52,6 +54,25 @@ export function parseCatalog(json: unknown): Catalog {
 // エラーの場所。管理画面では並びの位置だけだとどの行か分からないので、名前か id を添える(例: spots[7](平林寺))
 function where(list: string, index: number, name: unknown) {
   return typeof name === 'string' && name.trim() !== '' ? `${list}[${index}](${name})` : `${list}[${index}]`
+}
+
+function photo(value: unknown, at: string): Photo {
+  const p = record(value, at)
+  if (p.licenseUrl !== null && p.licenseUrl !== undefined) url(p.licenseUrl, `${at}.licenseUrl`)
+  return {
+    src: url(p.src, `${at}.src`),
+    title: text(p.title, `${at}.title`),
+    author: text(p.author, `${at}.author`),
+    license: text(p.license, `${at}.license`),
+    licenseUrl: (p.licenseUrl as string | null | undefined) ?? null,
+    sourceUrl: url(p.sourceUrl, `${at}.sourceUrl`),
+  }
+}
+
+// 画面からそのまま読み込む・リンクするので、https だけを受け付ける
+function url(value: unknown, at: string): string {
+  if (typeof value !== 'string' || !value.startsWith('https://')) throw new Error(`${at} は https:// で始まる URL です`)
+  return value
 }
 
 function record(value: unknown, at: string): Record<string, unknown> {

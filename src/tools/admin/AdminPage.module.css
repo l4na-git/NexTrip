@@ -401,3 +401,78 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* --- 写真 --- */
+
+.thumbCell {
+  width: 1%;
+}
+
+.thumb {
+  display: block;
+  width: 64px;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-xs);
+  object-fit: cover;
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  white-space: normal;
+}
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photoGrid li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.photoOption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.photoOption:hover {
+  border-color: var(--color-line);
+}
+
+.photoOption img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-xs);
+  object-fit: cover;
+}
+
+.chosen,
+.chosen:hover {
+  border-color: var(--color-accent);
+}
+
+.credit {
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--color-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

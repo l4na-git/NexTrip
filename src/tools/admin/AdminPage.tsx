@@ -1,8 +1,10 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import type { Catalog } from '../../application/tripSession'
 import { parseCatalog } from '../../infrastructure/catalog'
+import type { Photo } from '../../domain/model'
 import { OsmMap } from '../../ui/components/OsmMap'
 import { idProblem, keywordCounts, keywordUsers, move, nextSpotId, toggle } from './edit'
+import { searchPhotos } from './wikimedia'
 import styles from './AdminPage.module.css'
 
 const ENDPOINT = '/__admin/catalog'
@@ -247,8 +249,9 @@ function MatrixSection({ catalog, onChange }: SectionProps) {
 }
 
 function SpotSection({ catalog, onChange, onFieldInvalid }: SectionProps & { onFieldInvalid: (key: string, invalid: boolean) => void }) {
-  // 地図は 1 件ずつ開く。全件分の地図を一度に読み込まないため
-  const [mapOpen, setMapOpen] = useState<string | null>(null)
+  // 地図・写真の候補は 1 件ずつ開く。全件分を一度に読み込まないため
+  const [panel, setPanel] = useState<{ id: string; kind: 'map' | 'photo' } | null>(null)
+  const togglePanel = (id: string, kind: 'map' | 'photo') => setPanel(panel?.id === id && panel.kind === kind ? null : { id, kind })
   // 追加したスポットは表の末尾に出て、地図も開くので見えなくなりやすい。そこへ移って名前を打てるようにする
   const focusAfterAdd = useRef<string | null>(null)
   useEffect(() => {
@@ -266,7 +269,7 @@ function SpotSection({ catalog, onChange, onFieldInvalid }: SectionProps & { onF
   const add = () => {
     const id = nextSpotId(catalog)
     setSpots([...catalog.spots, { id, name: '新しいスポット', keywordIds: [], ...DEFAULT_POSITION }])
-    setMapOpen(id)
+    setPanel({ id, kind: 'map' })
     focusAfterAdd.current = id
   }
 
@@ -274,12 +277,13 @@ function SpotSection({ catalog, onChange, onFieldInvalid }: SectionProps & { onF
     <section id="spots" className={styles.card}>
       <div className={styles.sectionHead}>
         <h2 className={styles.heading}>スポット({catalog.spots.length})</h2>
-        <p className={styles.note}>キーワードは上の対応表で付けます。位置は「地図」で確かめてください。</p>
+        <p className={styles.note}>キーワードは上の対応表で付けます。位置は「地図」で、写真は「写真」から Wikipedia・Wikimedia Commons を探して選びます。</p>
       </div>
       <div className={styles.tableScroll}>
         <table className={styles.table}>
           <thead>
             <tr>
+              <th scope="col">写真</th>
               <th scope="col">名前</th>
               <th scope="col">緯度</th>
               <th scope="col">経度</th>
@@ -292,10 +296,14 @@ function SpotSection({ catalog, onChange, onFieldInvalid }: SectionProps & { onF
             {catalog.spots.map((spot, index) => {
               const update = (patch: Partial<typeof spot>) =>
                 setSpots(catalog.spots.map((s, i) => (i === index ? { ...s, ...patch } : s)))
-              const open = mapOpen === spot.id
+              const mapOpen = panel?.id === spot.id && panel.kind === 'map'
+              const photoOpen = panel?.id === spot.id && panel.kind === 'photo'
               return (
                 <Fragment key={spot.id}>
                   <tr>
+                    <td className={styles.thumbCell}>
+                      {spot.photo ? <img className={styles.thumb} src={spot.photo.src} alt="" loading="lazy" /> : <span className={styles.id}>なし</span>}
+                    </td>
                     <td className={styles.nameCell}>
                       <input
                         id={`spot-name-${spot.id}`}
@@ -323,17 +331,27 @@ function SpotSection({ catalog, onChange, onFieldInvalid }: SectionProps & { onF
                       />
                     </td>
                     <td className={styles.actions}>
-                      <button type="button" className={styles.ghost} aria-expanded={open} onClick={() => setMapOpen(open ? null : spot.id)}>
-                        {open ? '地図を閉じる' : '地図'}
+                      <button type="button" className={styles.ghost} aria-expanded={photoOpen} onClick={() => togglePanel(spot.id, 'photo')}>
+                        {photoOpen ? '写真を閉じる' : '写真'}
+                      </button>
+                      <button type="button" className={styles.ghost} aria-expanded={mapOpen} onClick={() => togglePanel(spot.id, 'map')}>
+                        {mapOpen ? '地図を閉じる' : '地図'}
                       </button>
                       <button type="button" className={styles.danger} onClick={() => setSpots(catalog.spots.filter((_, i) => i !== index))}>
                         削除
                       </button>
                     </td>
                   </tr>
-                  {open && (
+                  {photoOpen && (
                     <tr>
-                      <td colSpan={4}>
+                      <td colSpan={5}>
+                        <PhotoPicker name={spot.name} current={spot.photo} onPick={(photo) => update({ photo })} />
+                      </td>
+                    </tr>
+                  )}
+                  {mapOpen && (
+                    <tr>
+                      <td colSpan={5}>
                         {Number.isFinite(spot.lat) && Number.isFinite(spot.lng) ? (
                           <OsmMap lat={spot.lat} lng={spot.lng} title={`${spot.name}の地図`} className={styles.map} />
                         ) : (
@@ -514,6 +532,89 @@ function KeywordSection({ catalog, onChange }: SectionProps) {
         {problem && <span className={styles.problem}>{problem}</span>}
       </div>
     </section>
+  )
+}
+
+type PhotoPickerProps = {
+  name: string
+  current: Photo | undefined
+  // undefined で写真を外す(保存すると photo の項目ごと消える)
+  onPick: (photo: Photo | undefined) => void
+}
+
+// 名前で Wikipedia の記事の代表画像と Commons を探し、候補から 1 枚選ぶ。開いたときにスポットの名前で一度探す
+function PhotoPicker({ name, current, onPick }: PhotoPickerProps) {
+  const [query, setQuery] = useState(name)
+  const [state, setState] = useState<{ status: 'loading' } | { status: 'done'; photos: Photo[] } | { status: 'error'; message: string }>({
+    status: 'loading',
+  })
+
+  // 続けて探したときに、前の検索の結果で上書きしないよう、最後の検索だけを反映する
+  const latest = useRef(0)
+  const run = (text: string) => {
+    const id = ++latest.current
+    searchPhotos(text.trim()).then(
+      (photos) => id === latest.current && setState({ status: 'done', photos }),
+      (error: unknown) => id === latest.current && setState({ status: 'error', message: message(error) }),
+    )
+  }
+  const search = (text: string) => {
+    setState({ status: 'loading' })
+    run(text)
+  }
+  // 開いたときの 1 回だけ。名前を打ち替えるたびには探さない
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => run(name), [])
+
+  return (
+    <div className={styles.picker}>
+      <form
+        className={styles.add}
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (query.trim() !== '') search(query)
+        }}
+      >
+        <input className={styles.input} aria-label={`${name} の写真の検索語`} value={query} onChange={(e) => setQuery(e.target.value)} />
+        <button type="submit" className={styles.ghost} disabled={query.trim() === '' || state.status === 'loading'}>
+          探す
+        </button>
+        {current && (
+          <button type="button" className={styles.danger} onClick={() => onPick(undefined)}>
+            写真を外す
+          </button>
+        )}
+        <span className={styles.note} aria-live="polite">
+          {state.status === 'loading'
+            ? '探しています…'
+            : state.status === 'error'
+              ? `探せませんでした: ${state.message}`
+              : state.photos.length === 0
+                ? '見つかりませんでした。検索語を変えてみてください'
+                : `${state.photos.length} 件。押すと選びます(先頭は Wikipedia の記事の画像のことが多い)`}
+        </span>
+      </form>
+      {state.status === 'done' && state.photos.length > 0 && (
+        <ul className={styles.photoGrid}>
+          {state.photos.map((photo) => {
+            const chosen = current?.sourceUrl === photo.sourceUrl
+            return (
+              <li key={photo.sourceUrl}>
+                <button type="button" className={`${styles.photoOption} ${chosen ? styles.chosen : ''}`} aria-pressed={chosen} onClick={() => onPick(photo)}>
+                  <img src={photo.src} alt="" loading="lazy" />
+                  <span className={styles.credit}>
+                    {photo.title} / {photo.author} / {photo.license}
+                  </span>
+                </button>
+                <a className={styles.credit} href={photo.sourceUrl} target="_blank" rel="noreferrer">
+                  元のページ
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
   )
 }
 

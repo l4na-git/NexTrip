@@ -10,7 +10,8 @@
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: minmax(min-content, 1fr);
+  /* カードの段と、その下の出典の段。出典の有無や行数が違っても、カードの高さをそろえる */
+  grid-template-rows: minmax(min-content, 1fr) auto;
   gap: 12px;
   flex: 1;
   padding: 0 7px;
@@ -25,6 +26,7 @@
 @media (orientation: portrait) {
   .cards {
     grid-template-columns: 1fr;
+    grid-template-rows: none;
     grid-auto-rows: auto;
   }
 }

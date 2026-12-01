@@ -16,6 +16,19 @@ const spot = (id: string, keywordIds: string[]): Spot => ({
 })
 
 describe('toCandidateCards', () => {
+  it('写真があれば渡し、なければ null にする', () => {
+    const photo = { src: 'https://x/a.jpg', title: 'A', author: '撮影者', license: 'CC BY 4.0', licenseUrl: null, sourceUrl: 'https://x/File:a' }
+    const cards = toCandidateCards(
+      [
+        { spot: { ...spot('s1', []), photo }, interest: 0 },
+        { spot: spot('s2', []), interest: 0 },
+      ],
+      keywords,
+      {},
+    )
+    expect(cards.map((c) => c.photo)).toEqual([photo, null])
+  })
+
   it('順位の順に、スポットの名前と id を並べる', () => {
     const cards = toCandidateCards(
       [
