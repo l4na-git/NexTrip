@@ -15,6 +15,20 @@ describe('parseCatalog', () => {
     expect(parseCatalog(valid())).toEqual(valid())
   })
 
+  const photo = {
+    src: 'https://upload.wikimedia.org/a.jpg',
+    author: '撮影者',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:A.jpg',
+  }
+
+  it('写真はあればそのまま返し、null は写真なしとして読む', () => {
+    const withPhoto = { ...valid(), spots: [{ ...valid().spots[0], photo }] }
+    expect(parseCatalog(withPhoto)).toEqual(withPhoto)
+    expect(parseCatalog({ ...valid(), spots: [{ ...valid().spots[0], photo: null }] })).toEqual(valid())
+  })
+
   it.each([
     ['オブジェクトでない', () => null, 'catalog はオブジェクト'],
     ['配列がない', () => ({ ...valid(), spots: undefined }), 'spots は配列'],
@@ -24,6 +38,8 @@ describe('parseCatalog', () => {
     ['キーワードの重複', () => ({ ...valid(), spots: [{ ...valid().spots[0], keywordIds: ['nature', 'nature'] }] }), '"nature" が重複'],
     ['存在しないキーワード', () => ({ ...valid(), keywords: [valid().keywords[0]] }), '"relax" が keywords にありません'],
     ['範囲外の緯度', () => ({ ...valid(), spots: [{ ...valid().spots[0], lat: 135 }] }), 'spots[0](野火止用水).lat'],
+    ['http の写真', () => ({ ...valid(), spots: [{ ...valid().spots[0], photo: { ...photo, src: 'http://x/a.jpg' } }] }), 'spots[0](野火止用水).photo.src'],
+    ['作者のない写真', () => ({ ...valid(), spots: [{ ...valid().spots[0], photo: { ...photo, author: '' } }] }), 'spots[0](野火止用水).photo.author'],
     ['数値でない経度', () => ({ ...valid(), spots: [{ ...valid().spots[0], lng: '139' }] }), 'spots[0](野火止用水).lng'],
   ])('%s は理由つきで拒否する', (_, input, message) => {
     expect(() => parseCatalog(input())).toThrow(message)

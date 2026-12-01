@@ -13,10 +13,22 @@ export type AtmosphereImage = {
   keywordIds: string[]
 }
 
+// スポットの写真。Wikimedia Commons などから選び、出典の表示に要る情報も持つ
+export type Photo = {
+  src: string
+  author: string
+  license: string
+  licenseUrl: string | null
+  // 写真の元のページ(Commons のファイルページなど)
+  sourceUrl: string
+}
+
 export type Spot = {
   id: string
   name: string
   keywordIds: string[]
   lat: number
   lng: number
+  // ない間は仮置きを出す
+  photo?: Photo
 }
