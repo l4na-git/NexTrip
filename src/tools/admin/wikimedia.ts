@@ -1,0 +1,107 @@
+import type { Photo } from '../../domain/model'
+
+// 管理画面で、スポットの名前から写真の候補を探す。選んだ写真は catalog.json に保存し、アプリの表示では API を呼ばない
+const WIKIPEDIA_API = 'https://ja.wikipedia.org/w/api.php'
+const COMMONS_API = 'https://commons.wikimedia.org/w/api.php'
+// README の「写真の取得」に合わせる(比較カードの 4:3 の枠に cover で出す)
+const THUMB_WIDTH = 960
+const SEARCH_LIMIT = 12
+const MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+
+type ImageInfo = {
+  thumburl?: string
+  descriptionurl?: string
+  mime?: string
+  extmetadata?: Record<string, { value?: unknown } | undefined>
+}
+
+type QueryResponse = {
+  query?: { pages?: { title?: string; index?: number; pageimage?: string; imageinfo?: ImageInfo[] }[] }
+}
+
+// 記事の代表画像(いちばん合っていることが多いので先頭)と、Commons の検索結果を、重ならないように並べる
+export async function searchPhotos(name: string): Promise<Photo[]> {
+  const lead = await leadImageTitle(name)
+  const [leadPhotos, found] = await Promise.all([
+    lead ? commons({ titles: lead }) : Promise.resolve([]),
+    commons({ generator: 'search', gsrnamespace: '6', gsrlimit: String(SEARCH_LIMIT), gsrsearch: name }),
+  ])
+  return mergePhotos(leadPhotos, found)
+}
+
+export function mergePhotos(...lists: Photo[][]): Photo[] {
+  const seen = new Set<string>()
+  return lists.flat().filter((p) => !seen.has(p.sourceUrl) && seen.add(p.sourceUrl))
+}
+
+async function leadImageTitle(name: string): Promise<string | null> {
+  const json = await get<QueryResponse>(WIKIPEDIA_API, { prop: 'pageimages', piprop: 'name', redirects: '1', titles: name })
+  const file = json.query?.pages?.[0]?.pageimage
+  return file ? `File:${file}` : null
+}
+
+async function commons(params: Record<string, string>): Promise<Photo[]> {
+  const json = await get<QueryResponse>(COMMONS_API, {
+    ...params,
+    prop: 'imageinfo',
+    iiprop: 'url|extmetadata|mime',
+    iiurlwidth: String(THUMB_WIDTH),
+    iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl',
+  })
+  return toPhotos(json)
+}
+
+// 検索結果は index(関連の高い順)で並べる。写真にできないものは落とす
+export function toPhotos(json: QueryResponse): Photo[] {
+  const pages = [...(json.query?.pages ?? [])].sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
+  return pages.flatMap((page) => {
+    const photo = page.imageinfo?.[0] && toPhoto(page.imageinfo[0])
+    return photo ? [photo] : []
+  })
+}
+
+// 出典を出せないもの(作者・ライセンスが取れない)と、写真でないもの(SVG・PDF など)は候補にしない
+export function toPhoto(info: ImageInfo): Photo | null {
+  if (!info.thumburl || !info.descriptionurl || !MIME_TYPES.includes(info.mime ?? '')) return null
+  const author = plainText(info.extmetadata?.Artist?.value)
+  const license = plainText(info.extmetadata?.LicenseShortName?.value)
+  if (!author || !license) return null
+  const licenseUrl = plainText(info.extmetadata?.LicenseUrl?.value)
+  return {
+    // 計測用のクエリ(utm_*)は保存しない
+    src: withoutQuery(info.thumburl),
+    author,
+    license,
+    licenseUrl: licenseUrl ? licenseUrl.replace(/^(https?:)?\/\//, 'https://') : null,
+    sourceUrl: info.descriptionurl,
+  }
+}
+
+// Artist は HTML(作者ページへのリンクなど)で来るので、文字だけにする。表示は React がエスケープする
+function plainText(value: unknown): string {
+  if (typeof value !== 'string') return ''
+  return value
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function withoutQuery(url: string) {
+  const u = new URL(url)
+  u.search = ''
+  return u.toString()
+}
+
+async function get<T>(api: string, params: Record<string, string>): Promise<T> {
+  // 匿名で読むだけなので origin=* で CORS を通す
+  const query = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', origin: '*', ...params })
+  const res = await fetch(`${api}?${query}`)
+  if (!res.ok) throw new Error(`${new URL(api).host} が ${res.status} を返しました`)
+  return (await res.json()) as T
+}
