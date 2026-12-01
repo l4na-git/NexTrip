@@ -5,7 +5,6 @@ import { rankSpots, reactionLevel } from './spotRanking'
 const spot = (id: string, keywordIds: string[]): Spot => ({
   id,
   name: id,
-  placeType: 'waterside',
   keywordIds,
   lat: 0,
   lng: 0,

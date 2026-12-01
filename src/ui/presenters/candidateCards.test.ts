@@ -10,7 +10,6 @@ const keywords: Keyword[] = [
 const spot = (id: string, keywordIds: string[]): Spot => ({
   id,
   name: `${id} の名前`,
-  placeType: 'waterside',
   keywordIds,
   lat: 0,
   lng: 0,

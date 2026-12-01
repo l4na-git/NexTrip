@@ -17,7 +17,6 @@ export function parseCatalog(json: unknown): Catalog {
     if (image.src !== null && typeof image.src !== 'string') throw new Error(`${at}.image.src は文字列か null です`)
     return {
       id: text(m.id, `${at}.id`),
-      placeType: text(m.placeType, `${at}.placeType`),
       label: text(m.label, `${at}.label`),
       image: { src: image.src },
       keywordIds: texts(m.keywordIds, `${at}.keywordIds`),
@@ -29,7 +28,6 @@ export function parseCatalog(json: unknown): Catalog {
     return {
       id: text(s.id, `${at}.id`),
       name: text(s.name, `${at}.name`),
-      placeType: text(s.placeType, `${at}.placeType`),
       keywordIds: texts(s.keywordIds, `${at}.keywordIds`),
       lat: between(s.lat, -90, 90, `${at}.lat`),
       lng: between(s.lng, -180, 180, `${at}.lng`),
@@ -39,18 +37,13 @@ export function parseCatalog(json: unknown): Catalog {
   if (images.length === 0) throw new Error('images が空です')
   unique(keywords.map((k) => k.id), 'keywords の id')
   unique(images.map((m) => m.id), 'images の id')
-  unique(images.map((m) => m.placeType), 'images の placeType')
   unique(spots.map((s) => s.id), 'spots の id')
 
   const keywordIds = new Set(keywords.map((k) => k.id))
-  const placeTypes = new Set(images.map((m) => m.placeType))
   for (const [owner, item] of [...images.map((m) => [`画像 ${m.id}`, m] as const), ...spots.map((s) => [`スポット ${s.name}`, s] as const)]) {
     for (const id of item.keywordIds) {
       if (!keywordIds.has(id)) throw new Error(`${owner} のキーワード "${id}" が keywords にありません`)
     }
-  }
-  for (const spot of spots) {
-    if (!placeTypes.has(spot.placeType)) throw new Error(`スポット ${spot.name} の placeType "${spot.placeType}" の画像がありません`)
   }
 
   return { keywords, images, spots }

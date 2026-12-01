@@ -19,13 +19,6 @@ describe('static data', () => {
     expect(spots.length).toBeGreaterThan(0)
   })
 
-  // 保存はできるが、画像に笑っても候補が出ないので気づけるようにする
-  it('各 placeType にスポットが1件以上ある', () => {
-    for (const image of images) {
-      expect(spots.some((s) => s.placeType === image.placeType)).toBe(true)
-    }
-  })
-
   it('list() を呼ぶたびに同じ内容を返す', () => {
     expect(staticImageRepository.list()).toEqual(images)
     expect(staticKeywordRepository.list()).toEqual(keywords)
