@@ -1,3 +1,12 @@
+/* 比較画面の並び(カードの段と出典の段)に乗る */
+.cell {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 4px;
+  min-width: 0;
+}
+
 .card {
   display: flex;
   flex-direction: column;
@@ -40,15 +49,17 @@
   object-fit: cover;
 }
 
+/* 出典は省けないので、切らずに折り返す */
 .credit {
-  align-self: stretch;
-  overflow: hidden;
-  margin-top: -4px;
+  padding: 0 4px;
   font-size: 10px;
   line-height: 14px;
   color: var(--color-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+.credit a {
+  color: inherit;
 }
 
 .name {
