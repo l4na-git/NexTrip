@@ -251,7 +251,7 @@ function MatrixSection({ catalog, onChange }: SectionProps) {
 function SpotSection({ catalog, onChange, onFieldInvalid }: SectionProps & { onFieldInvalid: (key: string, invalid: boolean) => void }) {
   // 地図・写真の候補は 1 件ずつ開く。全件分を一度に読み込まないため
   const [panel, setPanel] = useState<{ id: string; kind: 'map' | 'photo' } | null>(null)
-  const toggle = (id: string, kind: 'map' | 'photo') => setPanel(panel?.id === id && panel.kind === kind ? null : { id, kind })
+  const togglePanel = (id: string, kind: 'map' | 'photo') => setPanel(panel?.id === id && panel.kind === kind ? null : { id, kind })
   // 追加したスポットは表の末尾に出て、地図も開くので見えなくなりやすい。そこへ移って名前を打てるようにする
   const focusAfterAdd = useRef<string | null>(null)
   useEffect(() => {
@@ -302,7 +302,7 @@ function SpotSection({ catalog, onChange, onFieldInvalid }: SectionProps & { onF
                 <Fragment key={spot.id}>
                   <tr>
                     <td className={styles.thumbCell}>
-                      {spot.photo ? <img className={styles.thumb} src={spot.photo.src} alt="" /> : <span className={styles.id}>なし</span>}
+                      {spot.photo ? <img className={styles.thumb} src={spot.photo.src} alt="" loading="lazy" /> : <span className={styles.id}>なし</span>}
                     </td>
                     <td className={styles.nameCell}>
                       <input
@@ -331,10 +331,10 @@ function SpotSection({ catalog, onChange, onFieldInvalid }: SectionProps & { onF
                       />
                     </td>
                     <td className={styles.actions}>
-                      <button type="button" className={styles.ghost} aria-expanded={photoOpen} onClick={() => toggle(spot.id, 'photo')}>
+                      <button type="button" className={styles.ghost} aria-expanded={photoOpen} onClick={() => togglePanel(spot.id, 'photo')}>
                         {photoOpen ? '写真を閉じる' : '写真'}
                       </button>
-                      <button type="button" className={styles.ghost} aria-expanded={mapOpen} onClick={() => toggle(spot.id, 'map')}>
+                      <button type="button" className={styles.ghost} aria-expanded={mapOpen} onClick={() => togglePanel(spot.id, 'map')}>
                         {mapOpen ? '地図を閉じる' : '地図'}
                       </button>
                       <button type="button" className={styles.danger} onClick={() => setSpots(catalog.spots.filter((_, i) => i !== index))}>

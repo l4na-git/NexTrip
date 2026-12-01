@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { mergePhotos, toPhoto, toPhotos } from './wikimedia'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mergePhotos, searchPhotos, toPhoto, toPhotos } from './wikimedia'
 
 // Commons の imageinfo の応答(必要なところだけ)
 const info = (name: string, patch: object = {}) => ({
@@ -8,7 +8,7 @@ const info = (name: string, patch: object = {}) => ({
   mime: 'image/jpeg',
   extmetadata: {
     ObjectName: { value: '平林寺の山門' },
-    Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Zeimusu">Zeimusu</a> &amp; friends' },
+    Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Zeimusu">Zeimusu</a> &amp; O&#x27;Brien&#160;&#39;s' },
     LicenseShortName: { value: 'CC BY-SA 3.0' },
     LicenseUrl: { value: 'http://creativecommons.org/licenses/by-sa/3.0/' },
   },
@@ -20,7 +20,7 @@ describe('wikimedia', () => {
     expect(toPhoto(info('A.jpg'))).toEqual({
       src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/A.jpg/960px-A.jpg',
       title: '平林寺の山門',
-      author: 'Zeimusu & friends',
+      author: "Zeimusu & O'Brien 's",
       license: 'CC BY-SA 3.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
       sourceUrl: 'https://commons.wikimedia.org/wiki/File:A.jpg',
@@ -64,5 +64,22 @@ describe('wikimedia', () => {
     const a = toPhoto(info('A.jpg'))!
     const b = toPhoto(info('B.jpg'))!
     expect(mergePhotos([b], [a, b]).map((p) => p.sourceUrl)).toEqual([b.sourceUrl, a.sourceUrl])
+  })
+
+  describe('searchPhotos', () => {
+    afterEach(() => vi.unstubAllGlobals())
+    const respond = (body: object) => Promise.resolve(new Response(JSON.stringify(body)))
+
+    it('ウィキペディアが落ちていても、Commons の候補は出す', async () => {
+      vi.stubGlobal('fetch', (url: string) =>
+        url.startsWith('https://ja.wikipedia.org') ? Promise.reject(new Error('down')) : respond({ query: { pages: [{ index: 1, imageinfo: [info('A.jpg')] }] } }),
+      )
+      expect((await searchPhotos('平林寺')).map((p) => p.title)).toEqual(['平林寺の山門'])
+    })
+
+    it('API が 200 でエラーを返したら、見つからなかったことにせず失敗にする', async () => {
+      vi.stubGlobal('fetch', () => respond({ error: { info: 'You made too many requests' } }))
+      await expect(searchPhotos('平林寺')).rejects.toThrow('too many requests')
+    })
   })
 })

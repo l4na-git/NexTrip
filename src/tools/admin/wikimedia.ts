@@ -16,17 +16,21 @@ type ImageInfo = {
 }
 
 type QueryResponse = {
+  error?: { info?: string }
   query?: { pages?: { title?: string; index?: number; pageimage?: string; imageinfo?: ImageInfo[] }[] }
 }
 
 // 記事の代表画像(いちばん合っていることが多いので先頭)と、Commons の検索結果を、重ならないように並べる
+// 記事の画像はおまけなので、取れなくても(記事がない・ウィキペディアが落ちている)Commons の結果は出す
 export async function searchPhotos(name: string): Promise<Photo[]> {
-  const lead = await leadImageTitle(name)
-  const [leadPhotos, found] = await Promise.all([
-    lead ? commons({ titles: lead }) : Promise.resolve([]),
+  const leadPhotos = leadImageTitle(name)
+    .then((lead) => (lead ? commons({ titles: lead }) : []))
+    .catch(() => [])
+  const [lead, found] = await Promise.all([
+    leadPhotos,
     commons({ generator: 'search', gsrnamespace: '6', gsrlimit: String(SEARCH_LIMIT), gsrsearch: name }),
   ])
-  return mergePhotos(leadPhotos, found)
+  return mergePhotos(lead, found)
 }
 
 export function mergePhotos(...lists: Photo[][]): Photo[] {
@@ -86,6 +90,7 @@ function plainText(value: unknown): string {
     .replace(/&nbsp;/g, ' ')
     .replace(/&quot;/g, '"')
     .replace(/&#0?39;/g, "'")
+    .replace(/&#(x?)([0-9a-f]+);/gi, (_, hex: string, n: string) => String.fromCodePoint(parseInt(n, hex ? 16 : 10)))
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&')
@@ -110,5 +115,8 @@ async function get<T>(api: string, params: Record<string, string>): Promise<T> {
   const query = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', origin: '*', ...params })
   const res = await fetch(`${api}?${query}`)
   if (!res.ok) throw new Error(`${new URL(api).host} が ${res.status} を返しました`)
-  return (await res.json()) as T
+  // MediaWiki はエラーも 200 で返すので、本文を見る。見逃すと「見つかりませんでした」と出てしまう
+  const json = (await res.json()) as T & { error?: { info?: string } }
+  if (json.error) throw new Error(json.error.info ?? 'API がエラーを返しました')
+  return json
 }
