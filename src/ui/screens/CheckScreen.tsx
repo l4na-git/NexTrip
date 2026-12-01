@@ -146,12 +146,14 @@ export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, on
             )}
           </div>
         </section>
-        <CameraPreview {...camera} placeholder="カメラを起動中…" onVideo={onVideo} glow={smileStart?.id} className={styles.preview} />
-        {count !== null && count > 0 && (
-          <p key={count} className={styles.countdown} aria-live="assertive">
-            {count}
-          </p>
-        )}
+        <div className={styles.stage}>
+          <CameraPreview {...camera} placeholder="カメラを起動中…" onVideo={onVideo} glow={smileStart?.id} className={styles.preview} />
+          {count !== null && count > 0 && (
+            <p key={count} className={styles.countdown} aria-live="assertive">
+              {count}
+            </p>
+          )}
+        </div>
         <FaceEmoji smileStart={smileStart} />
       </div>
     </Screen>

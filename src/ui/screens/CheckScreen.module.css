@@ -68,15 +68,26 @@
 }
 
 .preview {
+  flex: 1;
   font-size: 15px;
   line-height: 21px;
 }
 
-/* プレビューと同じマスに重ね、映像を見ながら数字が読めるようにする */
+/* カウントダウンをプレビューの上に重ねるための土台 */
+.stage {
+  position: relative;
+  display: flex;
+  min-height: 0;
+}
+
+/* プレビューの真ん中に重ね、映像を見ながら数字が読めるようにする */
 .countdown {
-  grid-column: 2;
-  grid-row: 1;
-  place-self: center;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
   z-index: 1;
   font-size: 120px;
   line-height: 1;
@@ -178,10 +189,5 @@
 
   .preview {
     min-height: 160px;
-  }
-
-  .countdown {
-    grid-column: 1;
-    grid-row: 2;
   }
 }
