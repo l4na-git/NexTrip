@@ -34,6 +34,23 @@
   aspect-ratio: 4 / 3;
 }
 
+.image {
+  display: block;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.credit {
+  align-self: stretch;
+  overflow: hidden;
+  margin-top: -4px;
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--color-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .name {
   font-size: 16px;
   line-height: 22px;
