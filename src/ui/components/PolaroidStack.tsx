@@ -21,7 +21,11 @@ export function PolaroidStack({ spots, firstSpotId }: Props) {
   const photoSpots = spots.filter((s) => s.photo)
   const first = Math.max(0, photoSpots.findIndex((s) => s.id === firstSpotId))
   const [turn, setTurn] = useState(0)
-  const [paused, setPaused] = useState(false)
+  // タップで止める・もう一度タップで動かす
+  const [stopped, setStopped] = useState(false)
+  // 出典のリンクにフォーカスがある間も止める(キーボードで読むとき)
+  const [focused, setFocused] = useState(false)
+  const paused = stopped || focused
 
   useEffect(() => {
     if (paused || photoSpots.length < 2) return
@@ -35,11 +39,12 @@ export function PolaroidStack({ spots, firstSpotId }: Props) {
   return (
     <div
       className={styles.stack}
-      // 出典のリンクを押そうとしている間は入れ替えない
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onClick={(e) => {
+        // 出典のリンクを押したときは、止める・動かすを切り替えない
+        if (!(e.target as Element).closest('a')) setStopped((v) => !v)
+      }}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
     >
       {[0, 1, 2].map((card) => {
         const slot = (((card - turn) % 3) + 3) % 3

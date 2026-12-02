@@ -3,6 +3,8 @@
   position: relative;
   height: 360px;
   margin-top: 24px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .card {
