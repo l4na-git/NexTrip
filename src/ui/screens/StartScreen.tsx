@@ -82,7 +82,7 @@ export function StartScreen({ spots, keywords, imageCount, onStart }: Props) {
 
         <PolaroidStack spots={spots} firstSpotId={HERO_SPOT_ID} />
 
-        <div ref={heroCta}>
+        <div ref={heroCta} className={styles.heroAction}>
           <Button size="lg" fullWidth onClick={onStart}>
             みんなではじめる
           </Button>

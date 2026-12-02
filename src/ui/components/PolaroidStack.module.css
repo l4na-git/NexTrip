@@ -1,7 +1,7 @@
 /* 写真のカードは名前や出典の長さで高さが変わるので、上端でそろえて下に伸ばす */
 .stack {
   position: relative;
-  height: 360px;
+  height: 344px;
   margin-top: 24px;
 }
 
@@ -81,15 +81,20 @@
   object-fit: cover;
 }
 
+/* 名前 1 行と出典 3 行ぶんを取り、どの写真でもカードの高さをそろえる(入れ替えでボタンの位置が揺れないように) */
 .caption {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  min-height: 67px;
 }
 
+/* いちばん長い「リリアパーク（川口西公園）」が 1 行に収まる大きさ */
 .name {
-  font-size: 18px;
+  font-size: 16px;
+  line-height: 22px;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--color-ink);
 }
 

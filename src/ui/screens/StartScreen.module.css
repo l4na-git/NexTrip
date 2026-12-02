@@ -69,6 +69,10 @@ html:has(.page) {
   color: inherit;
 }
 
+.heroAction {
+  margin-top: 16px;
+}
+
 /* 背景の薄い下端に来るので、白ではなく濃い文字にする */
 .howLink {
   align-self: center;
