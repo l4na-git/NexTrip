@@ -93,9 +93,12 @@
   font-size: 120px;
   line-height: 1;
   font-weight: 900;
-  color: #fff;
+  color: var(--color-on-bg);
   text-shadow: 0 2px 16px rgb(0 0 0 / 0.5);
   pointer-events: none;
+}
+
+.number {
   animation: count-pop 1s ease-out;
 }
 
@@ -111,7 +114,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .countdown {
+  .number {
     animation: none;
   }
 }

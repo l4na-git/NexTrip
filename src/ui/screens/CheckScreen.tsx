@@ -129,18 +129,14 @@ export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, on
                   <Button onClick={onRetry}>もう一度読み込む</Button>
                 </div>
               </>
-            ) : count !== null ? (
-              // 数えている途中は、止めて確認に戻れるだけにする
-              <Button variant="soft" onClick={() => setCount(null)}>
-                やめる
-              </Button>
             ) : (
+              // 数えている途中も並びは変えず、「やめる」は数えるのを止めて確認に戻るだけにする
               <div className={`${styles.buttons} ${styles.split}`}>
-                <Button variant="soft" onClick={onBack}>
+                <Button variant="soft" onClick={count === null ? onBack : () => setCount(null)}>
                   やめる
                 </Button>
-                <Button disabled={!canStart} onClick={() => setCount(COUNTDOWN_SECONDS)}>
-                  {canStart ? 'はじめる' : '準備中…'}
+                <Button disabled={!canStart || count !== null} onClick={() => setCount(COUNTDOWN_SECONDS)}>
+                  {count !== null ? 'まもなく開始…' : canStart ? 'はじめる' : '準備中…'}
                 </Button>
               </div>
             )}
@@ -148,11 +144,14 @@ export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, on
         </section>
         <div className={styles.stage}>
           <CameraPreview {...camera} placeholder="カメラを起動中…" onVideo={onVideo} glow={smileStart?.id} className={styles.preview} />
-          {count !== null && count > 0 && (
-            <p key={count} className={styles.countdown} aria-live="assertive">
-              {count}
-            </p>
-          )}
+          {/* 読み上げの枠は置いたままにし、中の数字だけを差し替える(枠ごと作り直すと読み上げられない) */}
+          <p className={styles.countdown} aria-live="assertive">
+            {count !== null && count > 0 && (
+              <span key={count} className={styles.number}>
+                {count}
+              </span>
+            )}
+          </p>
         </div>
         <FaceEmoji smileStart={smileStart} />
       </div>
