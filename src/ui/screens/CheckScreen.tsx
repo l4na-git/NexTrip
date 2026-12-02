@@ -75,8 +75,8 @@ export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, on
       <ScreenHeader />
       <div className={styles.body}>
         <section className={styles.explanation}>
-          {/* 「いくよ！」への切り替えを読み上げる */}
-          <div className={styles.text} aria-live="polite">
+          {/* 「いくよ！」への切り替えを読み上げる。エラーの案内は自分の role="alert" で読まれるので、二重にならないよう外す */}
+          <div className={styles.text} aria-live={guide ? undefined : 'polite'}>
             {guide ? (
               <>
                 <h1 className={styles.title}>{guide.title}</h1>

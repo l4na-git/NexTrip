@@ -67,8 +67,11 @@
   color: var(--color-ink);
 }
 
-/* 「いくよ！」は弾むように出し、始まる感じを出す */
+/* 「いくよ！」は弾むように出し、始まる感じを出す。
+   文字の幅にして左端を軸に広げ、弾んだときに左の枠からはみ出さないようにする */
 .ready {
+  width: fit-content;
+  transform-origin: left center;
   font-size: 40px;
   line-height: 48px;
   animation: ready-pop 0.5s ease-out;
