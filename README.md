@@ -59,7 +59,7 @@ stateDiagram-v2
   state "結果" as Result
 
   [*] --> Start
-  Start --> Consent: はじめる
+  Start --> Consent: みんなではじめる
   Consent --> Check: わかった
   Check --> Candidate: はじめる (「いくよ！」のあと)
   Candidate --> Compare: すべての画像を見終わる

@@ -1,53 +1,144 @@
-.intro {
+/* スマホの幅(--width-portrait)に収め、それより広い画面(PC・タブレット)では真ん中に置く。
+   横向きでもノッチに文字がかからないように、左右の余白には安全領域を足す */
+.page {
+  --side-left: calc(var(--safe-left) + 24px);
+  --side-right: calc(var(--safe-right) + 24px);
+  width: 100%;
+  max-width: var(--width-portrait);
+  align-self: flex-start;
+  box-shadow: 0 0 24px rgba(20, 31, 64, 0.08);
+  background: var(--color-surface);
+}
+
+/* 「使い方を見る」で使い方まで滑らかに動かす */
+html:has(.page) {
+  scroll-behavior: smooth;
+}
+
+/* --width-portrait より外側は、ほかの画面のグラデーションではなく 1 色で塗る */
+html:has(.page),
+html:has(.page) body {
+  background: var(--color-accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.page) {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- 01 ヒーロー ---------- */
+
+.hero {
   display: flex;
   flex-direction: column;
+  /* Figma の上の余白は iPhone のステータスバーのぶん。ブラウザでは画面の外なので詰める */
+  padding: calc(var(--safe-top) + 20px) var(--side-right) 40px var(--side-left);
+  background: var(--gradient-page);
+  color: var(--color-on-bg);
+  overflow: hidden;
+}
+
+.heroTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
 
-/* 縦向きの画面は左右の余白が本文と同じなので、ロゴの字下げをなくす */
-.header {
-  padding-left: 0;
-  margin-bottom: 16px;
+.logo {
+  font-family: var(--font-round);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.chip {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .title {
-  font-size: 30px;
-  line-height: 41px;
+  margin-top: 16px;
+  font-size: 38px;
+  line-height: 1.35;
   font-weight: 700;
-  color: var(--color-on-bg);
 }
 
 .lead {
-  font-size: 14px;
-  line-height: 19px;
-  color: var(--color-on-bg);
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.7;
+  font-weight: 500;
 }
 
-.illustration {
-  flex-shrink: 0;
-  height: clamp(160px, 28dvh, 246px);
-  margin-top: 20px;
+.placeCredit a,
+.footerText a {
+  color: inherit;
 }
+
+.heroAction {
+  margin-top: 16px;
+}
+
+/* 背景の薄い下端に来るので、白ではなく濃い文字にする */
+.howLink {
+  align-self: center;
+  margin-top: 20px;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-cta-ink);
+  text-decoration: none;
+}
+
+/* ---------- 見出し(各セクション共通) ---------- */
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--color-accent);
+}
+
+.headingLarge,
+.headingMedium {
+  font-size: 30px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.headingMedium {
+  font-size: 26px;
+}
+
+.headingLead {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--color-muted);
+}
+
+/* ---------- 02 使い方 ---------- */
 
 .how {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-/* 画面の中ほどにあるので、白い文字でも読めるように大きめにする */
-.howTitle {
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 700;
-  color: var(--color-on-bg);
+  gap: 40px;
+  padding: 80px var(--side-right) 80px var(--side-left);
 }
 
 .steps {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -56,45 +147,309 @@
 .step {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 10px 14px;
-  border-radius: var(--radius-xs);
-  background: var(--color-surface);
-  font-size: 15px;
-  line-height: 19px;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--color-accent-soft);
+  font-size: 18px;
+  font-weight: 700;
   color: var(--color-ink);
 }
 
-.number {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.step:last-child {
+  border-bottom: 0;
+}
+
+.stepNumber {
   flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--color-accent-soft);
-  font-size: 12px;
-  line-height: 17px;
+  width: 28px;
+  font-size: 36px;
   font-weight: 600;
   color: var(--color-accent);
 }
 
-.action {
-  margin-top: auto;
-  padding-top: 24px;
+.facts {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 999px;
+  background: #eef4fb;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted);
 }
 
-/* 背景の薄い下端に来るので、白ではなく濃い文字にする */
-.credit {
-  margin-top: 12px;
-  font-size: 11px;
-  line-height: 16px;
+/* ---------- 03 行き先 ---------- */
+
+.places {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 72px 0 64px var(--side-left);
+  background: linear-gradient(180deg, #eef4fb, #d5ebff);
+}
+
+.places .heading {
+  padding-right: var(--side-right);
+}
+
+.carousel {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  /* 影が切れないように、上下に余白を取る */
+  padding: 6px var(--side-right) 24px 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel {
+    scroll-behavior: auto;
+  }
+}
+
+/* マウスではつかんで動かせることを、カーソルで伝える */
+@media (hover: hover) and (pointer: fine) {
+  .carousel {
+    cursor: grab;
+  }
+}
+
+/* ドラッグしている間は、カードの位置で止めずにマウスに付いてこさせる */
+.carousel.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.placeCard {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 240px;
+  border-radius: 4px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 20px rgba(20, 31, 64, 0.14);
+  scroll-snap-align: start;
+}
+
+.placeBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 10px 14px;
+}
+
+.placePhoto {
+  display: block;
+  width: 100%;
+  height: 150px;
+  border-radius: 2px;
+  object-fit: cover;
+  background: #f4f6f9;
+}
+
+.placeText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.placeTitle {
+  margin: 0;
+  font-family: var(--font-round);
+  font-size: 17px;
+  font-weight: 700;
   color: var(--color-ink);
+}
+
+.tags {
+  display: flex;
+  gap: 6px;
+}
+
+.tag {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.tag-nature { background: #e3f2e1; color: #2f6b3a; }
+.tag-relax { background: #e2f0f6; color: #22617a; }
+.tag-retro { background: #f3e9df; color: #7a4e2d; }
+.tag-art { background: #efe6f6; color: #66438a; }
+.tag-gourmet { background: #fdebdd; color: #9a4a16; }
+.tag-lively { background: #fce6ec; color: #9b2f55; }
+.tag-active { background: #fff2c7; color: #6e5200; }
+.tag-scenic { background: #e4ecfa; color: #2e4f8f; }
+
+.placeSpots {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--color-muted);
+}
+
+/* 9px では読めないので、ほかの出典と同じ 10px にする */
+.placeCredit {
+  margin-top: auto;
+  padding: 8px 14px 10px;
+  border-top: 1px solid #e6ebf0;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--color-muted);
   overflow-wrap: anywhere;
 }
 
-.credit a {
-  color: inherit;
+.dots {
+  display: flex;
+  gap: 6px;
+  margin-top: -16px;
+}
+
+.dot,
+.dotActive {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(61, 102, 143, 0.3);
+  transition: width 0.2s ease-out;
+}
+
+.dotActive {
+  width: 18px;
+  background: var(--color-accent);
+}
+
+/* ---------- 04 カメラについて ---------- */
+
+.privacy {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 72px var(--side-right) 72px var(--side-left);
+}
+
+.privacyList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.privacyItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: #eef4fb;
+}
+
+.checkCircle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.privacyText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.privacyTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.privacyBody {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--color-muted);
+}
+
+/* ---------- 05 最後のひと押し ---------- */
+
+.last {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 64px var(--side-right) 64px var(--side-left);
+  background: linear-gradient(180deg, #4a72bd, #5576c3);
+  color: var(--color-on-bg);
+  text-align: center;
+}
+
+.lastTitle {
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.lastLead {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.lastAction {
+  width: 100%;
+}
+
+/* ---------- 06 フッター ---------- */
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* 下に固定ボタンが重なっても、出典の文字が隠れないようにする */
+  padding: 32px var(--side-right) calc(var(--safe-bottom) + 100px) var(--side-left);
+  background: #f4f6f9;
+}
+
+.footerLogo {
+  font-family: var(--font-round);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.footerText {
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 固定ボタン ---------- */
+
+.fixedBar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  width: 100%;
+  max-width: var(--width-portrait);
+  transform: translateX(-50%);
+  padding: 14px var(--side-right) calc(var(--safe-bottom) + 16px) var(--side-left);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 -4px 16px rgba(20, 31, 64, 0.08);
 }

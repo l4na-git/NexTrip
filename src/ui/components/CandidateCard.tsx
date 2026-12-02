@@ -1,5 +1,5 @@
-import type { Photo } from '../../domain/model'
 import type { CandidateCardView } from '../presenters/candidateCards'
+import { PhotoCredit } from './PhotoCredit'
 import { Placeholder } from './Placeholder'
 import { StackedInterestBar } from './StackedInterestBar'
 import styles from './CandidateCard.module.css'
@@ -8,27 +8,6 @@ type Props = {
   card: CandidateCardView
   selected: boolean
   onSelect: () => void
-}
-
-// タイトル(元のページへ)・作者・ライセンス(条文へ)と、4:3 に合わせて切り抜いていること
-function PhotoCredit({ photo }: { photo: Photo }) {
-  return (
-    <p className={styles.credit}>
-      写真:{' '}
-      <a href={photo.sourceUrl} target="_blank" rel="noreferrer">
-        {photo.title}
-      </a>{' '}
-      / {photo.author} /{' '}
-      {photo.licenseUrl ? (
-        <a href={photo.licenseUrl} target="_blank" rel="noreferrer">
-          {photo.license}
-        </a>
-      ) : (
-        photo.license
-      )}
-      (Wikimedia Commons、トリミング)
-    </p>
-  )
 }
 
 export function CandidateCard({ card, selected, onSelect }: Props) {
@@ -53,7 +32,7 @@ export function CandidateCard({ card, selected, onSelect }: Props) {
         <StackedInterestBar segments={card.segments} />
       </button>
       {/* ライセンスが求める出典。リンクを置くので、ボタンの外(カードのすぐ下)に出す */}
-      {card.photo && <PhotoCredit photo={card.photo} />}
+      {card.photo && <PhotoCredit photo={card.photo} className={styles.credit} />}
     </div>
   )
 }
