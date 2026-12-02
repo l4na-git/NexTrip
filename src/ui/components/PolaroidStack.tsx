@@ -21,30 +21,27 @@ export function PolaroidStack({ spots, firstSpotId }: Props) {
   const photoSpots = spots.filter((s) => s.photo)
   const first = Math.max(0, photoSpots.findIndex((s) => s.id === firstSpotId))
   const [turn, setTurn] = useState(0)
-  // タップで止める・もう一度タップで動かす
+  // 一時停止ボタンで止める・動かす
   const [stopped, setStopped] = useState(false)
-  // 出典のリンクにフォーカスがある間も止める(キーボードで読むとき)
-  const [focused, setFocused] = useState(false)
-  const paused = stopped || focused
+  // 出典のリンクにフォーカスがある間も止める(読んでいるカードが入れ替わってフォーカスを失わないように)
+  const [linkFocused, setLinkFocused] = useState(false)
+  const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const canMove = photoSpots.length >= 2 && !reducedMotion
+  const paused = stopped || linkFocused
 
   useEffect(() => {
-    if (paused || photoSpots.length < 2) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (paused || !canMove) return
     const id = window.setInterval(() => setTurn((t) => t + 1), TURN_MS)
     return () => window.clearInterval(id)
-  }, [paused, photoSpots.length])
+  }, [paused, canMove])
 
   if (photoSpots.length === 0) return <div className={styles.stack} />
 
   return (
     <div
       className={styles.stack}
-      onClick={(e) => {
-        // 出典のリンクを押したときは、止める・動かすを切り替えない
-        if (!(e.target as Element).closest('a')) setStopped((v) => !v)
-      }}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
+      onFocus={(e) => setLinkFocused(e.target.tagName === 'A')}
+      onBlur={() => setLinkFocused(false)}
     >
       {[0, 1, 2].map((card) => {
         const slot = (((card - turn) % 3) + 3) % 3
@@ -73,6 +70,22 @@ export function PolaroidStack({ spots, firstSpotId }: Props) {
           </figure>
         )
       })}
+      {canMove && (
+        <button
+          type="button"
+          className={styles.pause}
+          aria-label={stopped ? '写真の入れ替えを再開する' : '写真の入れ替えを一時停止する'}
+          onClick={() => setStopped((v) => !v)}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            {stopped ? (
+              <path d="M4 2.5v11l9.5-5.5z" fill="currentColor" />
+            ) : (
+              <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor" />
+            )}
+          </svg>
+        </button>
+      )}
     </div>
   )
 }
