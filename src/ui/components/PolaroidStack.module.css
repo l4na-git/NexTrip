@@ -4,7 +4,7 @@
   /* カードの重なり順をこの中だけに閉じ、画面下の固定ボタンより上に描かれないようにする */
   isolation: isolate;
   height: 344px;
-  margin-top: 24px;
+  margin-top: 16px;
 }
 
 .card {
@@ -184,6 +184,19 @@
   background: rgba(255, 255, 255, 0.9);
   box-shadow: var(--shadow-button);
   color: var(--color-accent);
+}
+
+/* 背の低い画面(ツールバーが出ている iPhone の Safari など)では、写真を少し低くして
+   「みんなではじめる」が最初の画面に収まるようにする */
+@media (max-height: 760px) {
+  .stack {
+    height: 312px;
+  }
+
+  .photo,
+  .backSquare {
+    height: 172px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -42,19 +42,23 @@ export function StartScreen({ spots, keywords, imageCount, onStart }: Props) {
   const steps = ['みんなで画面をのぞく', `${imageCount}枚の写真に、素直に反応する`, 'いちばん盛り上がった場所へ']
   const [placeIndex, setPlaceIndex] = useState(0)
 
-  // 上と下の「はじめる」がどちらも見えていない間だけ、画面の下にボタンを出す
+  // 上と下の「はじめる」がどちらも全部は見えていない間だけ、画面の下にボタンを出す
   const heroCta = useRef<HTMLDivElement>(null)
   const lastCta = useRef<HTMLDivElement>(null)
   const [showFixed, setShowFixed] = useState(false)
   useEffect(() => {
     const visible = new Set<Element>()
-    const observer = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) visible.add(e.target)
-        else visible.delete(e.target)
-      }
-      setShowFixed(visible.size === 0)
-    })
+    // 一部が見切れているボタンは見えていないものとして扱い、下に押せるボタンを出す
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.intersectionRatio >= 0.99) visible.add(e.target)
+          else visible.delete(e.target)
+        }
+        setShowFixed(visible.size === 0)
+      },
+      { threshold: [0, 1] },
+    )
     for (const el of [heroCta.current, lastCta.current]) if (el) observer.observe(el)
     return () => observer.disconnect()
   }, [])
