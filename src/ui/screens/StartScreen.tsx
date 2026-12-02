@@ -3,11 +3,12 @@ import type { Keyword, Spot } from '../../domain/model'
 import checkIcon from '../assets/check.svg'
 import { Button } from '../components/Button'
 import { PhotoCredit } from '../components/PhotoCredit'
+import { PolaroidStack } from '../components/PolaroidStack'
 import styles from './StartScreen.module.css'
 
 const DATA_SOURCE_URL = 'https://opendata.pref.saitama.lg.jp/datasets/1013'
 
-// ポラロイドに出すスポット(大宮盆栽村)
+// ポラロイドで最初に出すスポット(大宮盆栽村)
 const HERO_SPOT_ID = '8'
 
 // おすすめの組み合わせ。名前と写真はカタログから引き、写真は先頭のスポットのものを出す
@@ -41,7 +42,6 @@ type Props = {
 export function StartScreen({ spots, keywords, imageCount, onStart }: Props) {
   const spotById = new Map(spots.map((s) => [s.id, s]))
   const keywordLabels = new Map(keywords.map((k) => [k.id, k.label]))
-  const heroSpot = spotById.get(HERO_SPOT_ID)
   const steps = ['みんなで画面をのぞく', `${imageCount}枚の写真に、素直に反応する`, 'いちばん盛り上がった場所へ']
   const [placeIndex, setPlaceIndex] = useState(0)
 
@@ -80,23 +80,7 @@ export function StartScreen({ spots, keywords, imageCount, onStart }: Props) {
           笑顔になった場所へ。
         </p>
 
-        <div className={styles.polaroids}>
-          <div className={`${styles.polaroid} ${styles.back1}`} aria-hidden="true">
-            <PolaroidBack />
-          </div>
-          <div className={`${styles.polaroid} ${styles.back2}`} aria-hidden="true">
-            <PolaroidBack />
-          </div>
-          {heroSpot?.photo && (
-            <figure className={`${styles.polaroid} ${styles.front}`}>
-              <img src={heroSpot.photo.src} alt="" className={styles.polaroidPhoto} />
-              <figcaption className={styles.caption}>
-                <span className={styles.captionName}>{heroSpot.name}</span>
-                <PhotoCredit photo={heroSpot.photo} className={styles.captionCredit} />
-              </figcaption>
-            </figure>
-          )}
-        </div>
+        <PolaroidStack spots={spots} firstSpotId={HERO_SPOT_ID} />
 
         <div ref={heroCta}>
           <Button size="lg" fullWidth onClick={onStart}>
@@ -245,11 +229,3 @@ export function StartScreen({ spots, keywords, imageCount, onStart }: Props) {
   )
 }
 
-function PolaroidBack() {
-  return (
-    <div className={styles.backFace}>
-      <span className={styles.backLogo}>NexTrip</span>
-      <span className={styles.backText}>次はどこ？</span>
-    </div>
-  )
-}
