@@ -1,4 +1,7 @@
 .page {
+  /* 横向きでもノッチに文字がかからないように、左右の余白に安全領域を足す */
+  --side-left: calc(var(--safe-left) + 24px);
+  --side-right: calc(var(--safe-right) + 24px);
   width: 100%;
   max-width: 430px;
   align-self: flex-start;
@@ -21,7 +24,7 @@ html:has(.page) {
 .hero {
   display: flex;
   flex-direction: column;
-  padding: calc(var(--safe-top) + 52px) calc(var(--safe-right) + 24px) 40px calc(var(--safe-left) + 24px);
+  padding: calc(var(--safe-top) + 52px) var(--side-right) 40px var(--side-left);
   background: var(--gradient-page);
   color: var(--color-on-bg);
   overflow: hidden;
@@ -123,7 +126,7 @@ html:has(.page) {
   display: flex;
   flex-direction: column;
   gap: 40px;
-  padding: 80px 24px;
+  padding: 80px var(--side-right) 80px var(--side-left);
 }
 
 .steps {
@@ -173,12 +176,12 @@ html:has(.page) {
   display: flex;
   flex-direction: column;
   gap: 28px;
-  padding: 72px 0 64px 24px;
+  padding: 72px 0 64px var(--side-left);
   background: linear-gradient(180deg, #eef4fb, #d5ebff);
 }
 
 .places .heading {
-  padding-right: 24px;
+  padding-right: var(--side-right);
 }
 
 .carousel {
@@ -186,7 +189,7 @@ html:has(.page) {
   gap: 14px;
   margin: 0;
   /* 影が切れないように、上下に余白を取る */
-  padding: 6px 24px 24px 0;
+  padding: 6px var(--side-right) 24px 0;
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -303,7 +306,7 @@ html:has(.page) {
   display: flex;
   flex-direction: column;
   gap: 32px;
-  padding: 72px 24px;
+  padding: 72px var(--side-right) 72px var(--side-left);
 }
 
 .privacyList {
@@ -360,7 +363,7 @@ html:has(.page) {
   flex-direction: column;
   align-items: center;
   gap: 24px;
-  padding: 64px 24px;
+  padding: 64px var(--side-right) 64px var(--side-left);
   background: linear-gradient(180deg, #4a72bd, #5576c3);
   color: var(--color-on-bg);
   text-align: center;
@@ -387,7 +390,7 @@ html:has(.page) {
   flex-direction: column;
   gap: 10px;
   /* 下に固定ボタンが重なっても、出典の文字が隠れないようにする */
-  padding: 32px 24px calc(var(--safe-bottom) + 100px);
+  padding: 32px var(--side-right) calc(var(--safe-bottom) + 100px) var(--side-left);
   background: #f4f6f9;
 }
 
@@ -413,7 +416,7 @@ html:has(.page) {
   left: 50%;
   width: 100%;
   max-width: 430px;
-  padding: 14px 24px calc(var(--safe-bottom) + 16px);
+  padding: 14px var(--side-right) calc(var(--safe-bottom) + 16px) var(--side-left);
   transform: translateX(-50%);
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);

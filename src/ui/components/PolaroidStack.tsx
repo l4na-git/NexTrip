@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Spot } from '../../domain/model'
 import { PhotoCredit } from './PhotoCredit'
 import styles from './PolaroidStack.module.css'
@@ -10,6 +10,13 @@ const SLOT_CLASSES = [styles.slot0, styles.slot1, styles.slot2]
 // 置き場所ごとに、手前のスポットから何枚ずれた写真を持つか。
 // 2 は下へ回っている途中なので、さっきまで手前にあった写真のまま
 const SLOT_OFFSETS = [0, 1, -1]
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+// 開いている途中で「動きを減らす」を切り替えても追いかける
+function subscribeReducedMotion(onChange: () => void) {
+  reducedMotion.addEventListener('change', onChange)
+  return () => reducedMotion.removeEventListener('change', onChange)
+}
 
 type Props = {
   spots: Spot[]
@@ -25,9 +32,27 @@ export function PolaroidStack({ spots, firstSpotId }: Props) {
   const [stopped, setStopped] = useState(false)
   // 出典のリンクにフォーカスがある間も止める(読んでいるカードが入れ替わってフォーカスを失わないように)
   const [linkFocused, setLinkFocused] = useState(false)
-  const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const canMove = photoSpots.length >= 2 && !reducedMotion
-  const paused = stopped || linkFocused
+  const reduced = useSyncExternalStore(subscribeReducedMotion, () => reducedMotion.matches)
+  const canMove = photoSpots.length >= 2 && !reduced
+
+  // 画面の外にあるときやタブが裏にあるときは入れ替えない(戻ったときに写真が先へ飛ばないように)
+  const stack = useRef<HTMLDivElement>(null)
+  const [inView, setInView] = useState(true)
+  const [pageVisible, setPageVisible] = useState(!document.hidden)
+  useEffect(() => {
+    const el = stack.current
+    if (!el) return
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting))
+    observer.observe(el)
+    const onVisibility = () => setPageVisible(!document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [])
+
+  const paused = stopped || linkFocused || !inView || !pageVisible
 
   useEffect(() => {
     if (paused || !canMove) return
@@ -39,6 +64,7 @@ export function PolaroidStack({ spots, firstSpotId }: Props) {
 
   return (
     <div
+      ref={stack}
       className={styles.stack}
       onFocus={(e) => setLinkFocused(e.target.tagName === 'A')}
       onBlur={() => setLinkFocused(false)}

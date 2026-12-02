@@ -29,9 +29,6 @@ const privacy = [
   },
 ]
 
-// カードの幅 240px と間 14px
-const CARD_STEP = 254
-
 type Props = {
   spots: Spot[]
   keywords: Keyword[]
@@ -132,7 +129,10 @@ export function StartScreen({ spots, keywords, imageCount, onStart }: Props) {
             const el = e.currentTarget
             // 最後のカードは左端まで寄らないので、右端に着いたら最後とみなす
             const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
-            setPlaceIndex(atEnd ? places.length - 1 : Math.round(el.scrollLeft / CARD_STEP))
+            // カード 1 枚ぶんの送り幅(幅と間)は、表示されたカードから測る
+            const [a, b] = el.children as HTMLCollectionOf<HTMLElement>
+            const step = b ? b.offsetLeft - a.offsetLeft : 1
+            setPlaceIndex(atEnd ? places.length - 1 : Math.round(el.scrollLeft / step))
           }}
         >
           {places.map((place) => {

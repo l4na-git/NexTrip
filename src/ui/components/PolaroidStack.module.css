@@ -1,6 +1,8 @@
 /* 写真のカードは名前や出典の長さで高さが変わるので、上端でそろえて下に伸ばす */
 .stack {
   position: relative;
+  /* カードの重なり順をこの中だけに閉じ、画面下の固定ボタンより上に描かれないようにする */
+  isolation: isolate;
   height: 344px;
   margin-top: 24px;
 }
