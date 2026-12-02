@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import type { Repositories } from '../domain/ports'
 import { useNeedsRotate } from './hooks/useNeedsRotate'
 import { useTripController } from './hooks/useTripController'
@@ -23,6 +24,11 @@ export default function App({ repositories }: Props) {
     useTripController(repositories)
   const { phase } = state
   const needsRotate = useNeedsRotate()
+
+  // ホームは縦に長いので、下の方で「はじめる」を押しても、次の画面は上から見せる
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [phase])
 
   // スマホが縦向きの間は、横向きが前提の画面で「画面を横にしてください」を出す。画面の state は保持する。
   if (requiresLandscape(phase) && needsRotate) {

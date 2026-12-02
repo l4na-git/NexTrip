@@ -80,6 +80,11 @@ export function StartScreen({ spots, keywords, imageCount, onStart }: Props) {
     }
     const onMove = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return
+      // カルーセルの外でボタンを離したときは、離したことが届かないのでここで終える
+      if ((e.buttons & 1) === 0) {
+        drag = null
+        return
+      }
       const dx = e.clientX - drag.x
       if (!drag.moved) {
         // 少し動くまではクリック(出典のリンク)として扱う
@@ -133,7 +138,8 @@ export function StartScreen({ spots, keywords, imageCount, onStart }: Props) {
         }
         setShowFixed(visible.size === 0)
       },
-      { threshold: [0, 1] },
+      // 端数で 1 にちょうど届かないことがあるので、0.99 でも知らせてもらう
+      { threshold: [0, 0.99, 1] },
     )
     for (const el of [heroCta.current, lastCta.current]) if (el) observer.observe(el)
     return () => observer.disconnect()
