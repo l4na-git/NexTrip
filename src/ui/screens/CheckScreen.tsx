@@ -1,3 +1,4 @@
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Button } from '../components/Button'
 import { CameraPreview } from '../components/CameraPreview'
 import { FaceEmoji } from '../components/FaceEmoji'
@@ -5,6 +6,7 @@ import { Screen } from '../components/Screen'
 import { ScreenHeader } from '../components/ScreenHeader'
 import type { CameraErrorReason, CameraState } from '../hooks/useCamera'
 import { canStartCandidate } from '../../application/cameraGate'
+import { GET_READY_MS } from '../../application/timing'
 import type { SmileMeterStatus } from '../hooks/useSmileMeter'
 import type { SmileStart } from '../hooks/useImageReaction'
 import styles from './CheckScreen.module.css'
@@ -57,18 +59,38 @@ type Props = {
 export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, onConfirm, onRetryCamera, onBack }: Props) {
   const guide = camera.error ? cameraErrorGuides[camera.reason ?? 'unknown'] : null
   const canStart = canStartCandidate(camera, detector === 'ready')
+  // 「はじめる」のあと、「いくよ！」を見せて構える間を取る
+  const [starting, setStarting] = useState(false)
+  // 待っている途中でカメラや検出が使えなくなったら、待つのをやめる(描画中に state を合わせる)
+  if (starting && !canStart) setStarting(false)
+
+  useEffect(() => {
+    if (!starting) return
+    const timer = window.setTimeout(onConfirm, GET_READY_MS)
+    return () => window.clearTimeout(timer)
+  }, [starting, onConfirm])
+
   return (
     <Screen orientation="landscape">
       <ScreenHeader />
       <div className={styles.body}>
         <section className={styles.explanation}>
-          <div className={styles.text}>
+          {/* 「いくよ！」への切り替えを読み上げる */}
+          <div className={styles.text} aria-live="polite">
             {guide ? (
               <>
                 <h1 className={styles.title}>{guide.title}</h1>
                 <p className={styles.panel} role="alert">
                   {guide.lead}
                 </p>
+              </>
+            ) : starting ? (
+              <>
+                <h1 className={`${styles.title} ${styles.ready}`}>いくよ！</h1>
+                <p className={styles.lead}>写真が出てきたら思ったままの反応をしてね。</p>
+                <div className={styles.track} aria-hidden="true">
+                  <div className={styles.fill} style={{ '--duration': `${GET_READY_MS}ms` } as CSSProperties} />
+                </div>
               </>
             ) : (
               <>
@@ -113,12 +135,13 @@ export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, on
                 </div>
               </>
             ) : (
+              // 待っている途中も並びは変えず、「やめる」は待つのを止めて確認に戻るだけにする
               <div className={`${styles.buttons} ${styles.split}`}>
-                <Button variant="soft" onClick={onBack}>
+                <Button variant="soft" onClick={starting ? () => setStarting(false) : onBack}>
                   やめる
                 </Button>
-                <Button disabled={!canStart} onClick={onConfirm}>
-                  {canStart ? 'はじめる' : '準備中…'}
+                <Button disabled={!canStart || starting} onClick={() => setStarting(true)}>
+                  {starting ? 'まもなく開始…' : canStart ? 'はじめる' : '準備中…'}
                 </Button>
               </div>
             )}

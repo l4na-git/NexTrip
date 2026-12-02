@@ -67,6 +67,61 @@
   color: var(--color-ink);
 }
 
+/* 「いくよ！」は弾むように出し、始まる感じを出す */
+.ready {
+  font-size: 40px;
+  line-height: 48px;
+  animation: ready-pop 0.5s ease-out;
+}
+
+@keyframes ready-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* 候補表示に進むまでの残り。候補表示の進捗バーと同じ形にする */
+.track {
+  flex-shrink: 0;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-bar);
+  background: var(--color-accent-soft);
+}
+
+.fill {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-bar);
+  background: var(--color-accent);
+  transform-origin: left center;
+  animation: fill var(--duration) linear forwards;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ready {
+    animation: none;
+  }
+
+  .fill {
+    display: none;
+  }
+}
+
 .preview {
   font-size: 15px;
   line-height: 21px;
