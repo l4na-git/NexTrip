@@ -118,6 +118,8 @@
   border-radius: inherit;
   background: var(--color-surface);
   transition: opacity 0.4s ease-out;
+  /* 透明になって手前に重なっていても、出典のリンクを押せるようにする */
+  pointer-events: none;
 }
 
 .slot0 .backFace {
