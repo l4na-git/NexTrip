@@ -36,7 +36,14 @@ export default function App({ repositories }: Props) {
 
   switch (phase) {
     case 'start':
-      return <StartScreen onStart={actions.start} />
+      return (
+        <StartScreen
+          spots={catalog.spots}
+          keywords={catalog.keywords}
+          imageCount={catalog.images.length}
+          onStart={actions.start}
+        />
+      )
     case 'consent':
       return <ConsentScreen onAgree={actions.agree} onDecline={actions.decline} />
     case 'check':
