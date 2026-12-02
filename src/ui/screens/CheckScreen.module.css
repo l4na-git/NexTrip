@@ -89,10 +89,10 @@
   justify-content: center;
   margin: 0;
   z-index: 1;
-  font-family: 'M PLUS Rounded 1c', var(--font-round);
+  font-family: var(--font-round);
   font-size: 120px;
   line-height: 1;
-  font-weight: 800;
+  font-weight: 900;
   color: #fff;
   text-shadow: 0 2px 16px rgb(0 0 0 / 0.5);
   pointer-events: none;
