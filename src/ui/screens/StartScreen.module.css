@@ -1,16 +1,24 @@
+/* スマホの幅(--width-portrait)に収め、それより広い画面(PC・タブレット)では真ん中に置く。
+   横向きでもノッチに文字がかからないように、左右の余白には安全領域を足す */
 .page {
-  /* 横向きでもノッチに文字がかからないように、左右の余白に安全領域を足す */
   --side-left: calc(var(--safe-left) + 24px);
   --side-right: calc(var(--safe-right) + 24px);
   width: 100%;
-  max-width: 430px;
+  max-width: var(--width-portrait);
   align-self: flex-start;
+  box-shadow: 0 0 24px rgba(20, 31, 64, 0.08);
   background: var(--color-surface);
 }
 
 /* 「使い方を見る」で使い方まで滑らかに動かす */
 html:has(.page) {
   scroll-behavior: smooth;
+}
+
+/* --width-portrait より外側は、ほかの画面のグラデーションではなく 1 色で塗る */
+html:has(.page),
+html:has(.page) body {
+  background: var(--color-accent-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -416,9 +424,9 @@ html:has(.page) {
   bottom: 0;
   left: 50%;
   width: 100%;
-  max-width: 430px;
-  padding: 14px var(--side-right) calc(var(--safe-bottom) + 16px) var(--side-left);
+  max-width: var(--width-portrait);
   transform: translateX(-50%);
+  padding: 14px var(--side-right) calc(var(--safe-bottom) + 16px) var(--side-left);
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
   box-shadow: 0 -4px 16px rgba(20, 31, 64, 0.08);

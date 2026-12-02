@@ -30,8 +30,18 @@
   /* ロゴ・見出し・ボタンだけに使う。本文は読みやすさを優先して --font-sans のまま */
   --font-round: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', var(--font-sans);
 
+  /* 縦向きの画面の中身の最大幅。Bootstrap のコンテナと同じく、575px までは画面いっぱい、
+     576px 以上では 540px にする(縦向きのスマホは iPhone も Android もすべて画面いっぱいになる) */
+  --width-portrait: 100%;
+
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+}
+
+@media (min-width: 576px) {
+  :root {
+    --width-portrait: 540px;
+  }
 }
