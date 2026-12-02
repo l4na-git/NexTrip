@@ -29,6 +29,12 @@ const privacy = [
   },
 ]
 
+// カード 1 枚ぶんの送り幅(幅と間)は、表示されたカードから測る
+function cardStep(carousel: HTMLElement) {
+  const [a, b] = carousel.children as HTMLCollectionOf<HTMLElement>
+  return b ? b.offsetLeft - a.offsetLeft : 1
+}
+
 type Props = {
   spots: Spot[]
   keywords: Keyword[]
@@ -41,6 +47,76 @@ export function StartScreen({ spots, keywords, imageCount, onStart }: Props) {
   const keywordLabels = new Map(keywords.map((k) => [k.id, k.label]))
   const steps = ['みんなで画面をのぞく', `${imageCount}枚の写真に、素直に反応する`, 'いちばん盛り上がった場所へ']
   const [placeIndex, setPlaceIndex] = useState(0)
+  const carousel = useRef<HTMLUListElement>(null)
+
+  // PC のマウスでも動かせるように、ドラッグとホイールでカードを送る(指では元から横に動く)
+  useEffect(() => {
+    const el = carousel.current
+    if (!el) return
+    const atEnd = () => el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
+    // 最後のカードは左端まで寄らないので、右端にいたら最後のカードとみなす
+    const current = () => (atEnd() ? el.children.length - 1 : Math.round(el.scrollLeft / cardStep(el)))
+    const goTo = (index: number) => el.scrollTo({ left: index * cardStep(el) })
+
+    let wheelUntil = 0
+    const onWheel = (e: WheelEvent) => {
+      // 横向きのスクロール(トラックパッド)はそのまま
+      if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return
+      const dir = e.deltaY > 0 ? 1 : -1
+      // 端まで来たら、ページの縦スクロールに戻す
+      if ((dir < 0 && el.scrollLeft <= 0) || (dir > 0 && atEnd())) return
+      e.preventDefault()
+      // トラックパッドは 1 回で何度も届くので、少しの間は 1 枚ぶんしか送らない
+      if (e.timeStamp < wheelUntil) return
+      wheelUntil = e.timeStamp + 400
+      goTo(current() + dir)
+    }
+
+    let drag: { id: number; x: number; left: number; moved: boolean } | null = null
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button === 0) {
+        drag = { id: e.pointerId, x: e.clientX, left: el.scrollLeft, moved: false }
+      }
+    }
+    const onMove = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return
+      const dx = e.clientX - drag.x
+      if (!drag.moved) {
+        // 少し動くまではクリック(出典のリンク)として扱う
+        if (Math.abs(dx) < 5) return
+        drag.moved = true
+        // 以後のクリックはカルーセルに届き、引いて離してもリンクは開かない
+        el.setPointerCapture(e.pointerId)
+        el.classList.add(styles.dragging)
+        window.getSelection()?.removeAllRanges()
+      }
+      el.scrollLeft = drag.left - dx
+    }
+    const onUp = () => {
+      if (drag?.moved) {
+        el.classList.remove(styles.dragging)
+        goTo(current())
+      }
+      drag = null
+    }
+    // 写真をつかんだときに、画像そのもののドラッグが始まらないようにする
+    const onDragStart = (e: DragEvent) => e.preventDefault()
+
+    el.addEventListener('wheel', onWheel, { passive: false })
+    el.addEventListener('pointerdown', onDown)
+    el.addEventListener('pointermove', onMove)
+    el.addEventListener('pointerup', onUp)
+    el.addEventListener('pointercancel', onUp)
+    el.addEventListener('dragstart', onDragStart)
+    return () => {
+      el.removeEventListener('wheel', onWheel)
+      el.removeEventListener('pointerdown', onDown)
+      el.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerup', onUp)
+      el.removeEventListener('pointercancel', onUp)
+      el.removeEventListener('dragstart', onDragStart)
+    }
+  }, [])
 
   // 上と下の「はじめる」がどちらも全部は見えていない間だけ、画面の下にボタンを出す
   const heroCta = useRef<HTMLDivElement>(null)
@@ -128,15 +204,13 @@ export function StartScreen({ spots, keywords, imageCount, onStart }: Props) {
           </p>
         </div>
         <ul
+          ref={carousel}
           className={styles.carousel}
           onScroll={(e) => {
             const el = e.currentTarget
             // 最後のカードは左端まで寄らないので、右端に着いたら最後とみなす
             const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
-            // カード 1 枚ぶんの送り幅(幅と間)は、表示されたカードから測る
-            const [a, b] = el.children as HTMLCollectionOf<HTMLElement>
-            const step = b ? b.offsetLeft - a.offsetLeft : 1
-            setPlaceIndex(atEnd ? places.length - 1 : Math.round(el.scrollLeft / step))
+            setPlaceIndex(atEnd ? places.length - 1 : Math.round(el.scrollLeft / cardStep(el)))
           }}
         >
           {places.map((place) => {

@@ -202,7 +202,29 @@ html:has(.page) body {
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel {
+    scroll-behavior: auto;
+  }
+}
+
+/* マウスではつかんで動かせることを、カーソルで伝える */
+@media (hover: hover) and (pointer: fine) {
+  .carousel {
+    cursor: grab;
+  }
+}
+
+/* ドラッグしている間は、カードの位置で止めずにマウスに付いてこさせる */
+.carousel.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  user-select: none;
 }
 
 .carousel::-webkit-scrollbar {
