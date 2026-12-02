@@ -8,7 +8,7 @@ import styles from './StartScreen.module.css'
 
 const DATA_SOURCE_URL = 'https://opendata.pref.saitama.lg.jp/datasets/1013'
 
-// ポラロイドで最初に出すスポット(大宮盆栽村)
+// ポラロイドで最初に出すスポットの id
 const HERO_SPOT_ID = '8'
 
 // おすすめの組み合わせ。名前と写真はカタログから引き、写真は先頭のスポットのものを出す
