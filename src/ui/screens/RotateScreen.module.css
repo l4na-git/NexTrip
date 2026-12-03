@@ -1,52 +1,60 @@
-.screen {
+/* 絵と見出しは、シートより上の残りの高さの真ん中に置く(背景の濃い部分に載る) */
+.message {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 100dvh;
-  padding: calc(var(--safe-top) + 24px) calc(var(--safe-right) + 24px)
-    calc(var(--safe-bottom) + 24px) calc(var(--safe-left) + 24px);
-  /* 文字が画面の中ほどより上に来るようにして、背景の濃い部分に載せる */
-  padding-bottom: calc(var(--safe-bottom) + 24px + 12dvh);
+  padding-bottom: 24px;
   text-align: center;
   color: var(--color-on-bg);
 }
 
-.icon {
-  margin-bottom: 12px;
+/* 回っている間も見出しの位置が動かないように、Figma の絵の枠(180px)を取る */
+.figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 180px;
+  height: 180px;
+}
+
+.phone {
   animation: turn 2.4s ease-in-out infinite;
 }
 
 .title {
-  font-size: 24px;
-  line-height: 33px;
+  margin-top: 20px;
+  font-family: var(--font-round);
+  font-size: 28px;
+  line-height: 1.4;
   font-weight: 700;
 }
 
 .lead {
-  font-size: 15px;
-  line-height: 22px;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 500;
 }
 
-/* 画面の中ほどより下に来て背景が薄くなるので、白いカードに載せる */
-.help {
+/* 下のシート。画面の余白を打ち消して、左右と下の端まで広げる(同意画面と同じ形) */
+.sheet {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  width: 100%;
-  max-width: 360px;
-  margin-top: 12px;
-  padding: 16px;
-  border-radius: var(--radius-lg);
+  margin: auto calc(-1 * (var(--safe-right) + 24px)) calc(-1 * (var(--safe-bottom) + 24px))
+    calc(-1 * (var(--safe-left) + 24px));
+  padding: 24px calc(var(--safe-right) + 24px) calc(var(--safe-bottom) + 32px)
+    calc(var(--safe-left) + 24px);
+  border-radius: 28px 28px 0 0;
   background: var(--color-surface);
-  text-align: left;
+  box-shadow: 0 -4px 16px rgba(20, 31, 64, 0.08);
 }
 
-.helpTitle {
-  font-size: 16px;
-  line-height: 22px;
+.sheetTitle {
+  font-size: 14px;
+  line-height: 1.45;
   font-weight: 700;
   color: var(--color-ink);
 }
@@ -58,36 +66,57 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  counter-reset: cause;
 }
 
+/* 番号を左に置き、見出しと説明を右に縦に並べる */
 .cause {
-  font-size: 14px;
-  line-height: 20px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  row-gap: 4px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: #eef4fb;
+  counter-increment: cause;
+}
+
+.cause::before {
+  content: counter(cause);
+  grid-row: span 2;
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.causeTitle {
+  font-size: 13px;
+  line-height: 1.45;
   font-weight: 700;
   color: var(--color-ink);
 }
 
-.remedy {
-  margin-top: 2px;
-  font-size: 13px;
-  line-height: 19px;
+.causeBody {
+  font-size: 12px;
+  line-height: 1.65;
   color: var(--color-muted);
 }
 
+/* 縦から横へ回して止め、次の回は縦から始め直す(横から縦へ回すと「縦にして」と読めるので、戻すところは見せない) */
 @keyframes turn {
   0%,
   20% {
-    transform: rotate(0deg);
+    transform: rotate(90deg);
   }
   60%,
   100% {
-    transform: rotate(-90deg);
+    transform: rotate(0deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .icon {
+  .phone {
     animation: none;
-    transform: rotate(-90deg);
   }
 }
