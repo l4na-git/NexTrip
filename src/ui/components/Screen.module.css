@@ -6,10 +6,21 @@
 }
 
 .portrait {
+  /* 中の position: sticky が、この要素ではなく画面に対して留まるようにする */
+  overflow-y: visible;
   max-width: var(--width-portrait);
-  min-height: min(100dvh, 932px);
+  /* 外側を塗るので、上下に帯が出ないよう画面の高さいっぱいに伸ばす */
+  min-height: 100dvh;
+  background: var(--gradient-page);
+  box-shadow: 0 0 24px rgba(20, 31, 64, 0.08);
   padding: calc(var(--safe-top) + 24px) calc(var(--safe-right) + 24px)
     calc(var(--safe-bottom) + 24px) calc(var(--safe-left) + 24px);
+}
+
+/* スタート画面と同じく、--width-portrait より外側は 1 色で塗る */
+html:has(.portrait),
+html:has(.portrait) body {
+  background: var(--color-accent-soft);
 }
 
 .landscape {
