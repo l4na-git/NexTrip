@@ -6,6 +6,8 @@
 }
 
 .portrait {
+  /* 中の position: sticky が、この要素ではなく画面に対して留まるようにする */
+  overflow-y: visible;
   max-width: var(--width-portrait);
   min-height: min(100dvh, 932px);
   padding: calc(var(--safe-top) + 24px) calc(var(--safe-right) + 24px)
