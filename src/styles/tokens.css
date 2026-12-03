@@ -33,6 +33,9 @@
   /* 縦向きの画面の中身の最大幅。Bootstrap のコンテナと同じく、575px までは画面いっぱい、
      576px 以上では 540px にする(縦向きのスマホは iPhone も Android もすべて画面いっぱいになる) */
   --width-portrait: 100%;
+  /* 横向きの画面の中身の最大幅。991px までは画面いっぱい(横向きのスマホは最大の iPhone Pro Max の 956px まですべて入る)、
+     992px 以上では 960px にする(Bootstrap の lg と同じ区切り) */
+  --width-landscape: 100%;
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -43,5 +46,11 @@
 @media (min-width: 576px) {
   :root {
     --width-portrait: 540px;
+  }
+}
+
+@media (min-width: 992px) {
+  :root {
+    --width-landscape: 960px;
   }
 }

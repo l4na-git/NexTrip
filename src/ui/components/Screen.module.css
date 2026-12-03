@@ -24,7 +24,23 @@ html:has(.portrait) body {
 }
 
 .landscape {
-  max-width: 900px;
+  max-width: var(--width-landscape);
+  min-height: 100dvh;
+  justify-content: center;
+  background: var(--gradient-page);
+  box-shadow: 0 0 24px rgba(20, 31, 64, 0.08);
+}
+
+/* --width-landscape より外側も、縦向きと同じく 1 色で塗る */
+html:has(.landscape),
+html:has(.landscape) body {
+  background: var(--color-accent-soft);
+}
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   height: min(100dvh, 480px);
   gap: 12px;
   padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 24px)
@@ -33,7 +49,7 @@ html:has(.portrait) body {
 
 /* 縦長の狭いウィンドウ(PC など)では高さを固定せず、積み重ねて表示する */
 @media (orientation: portrait) {
-  .landscape {
+  .frame {
     height: auto;
     min-height: 100dvh;
   }
