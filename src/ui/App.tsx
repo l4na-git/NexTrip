@@ -57,6 +57,7 @@ export default function App({ repositories }: Props) {
         <CheckScreen
           camera={camera}
           detector={detector.status}
+          faceCount={detector.faceCount}
           smileStart={detector.smileStart}
           onVideo={setVideo}
           onRetry={actions.retryDetector}

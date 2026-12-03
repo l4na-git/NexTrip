@@ -12,6 +12,11 @@
   color: var(--color-accent);
 }
 
+/* 暗い地の上に置くとき。地は置く側が塗る */
+.dark {
+  color: #9fb3c8;
+}
+
 .outline {
   border: 1px solid var(--color-line);
   background: var(--color-surface);

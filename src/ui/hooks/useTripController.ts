@@ -60,7 +60,12 @@ export function useTripController(repositories: Repositories) {
     ranked,
     selectedSpot,
     camera,
-    detector: { status: reaction.status, noFace: reaction.noFace, smileStart: reaction.smileStart },
+    detector: {
+      status: reaction.status,
+      noFace: reaction.noFace,
+      faceCount: reaction.faceCount,
+      smileStart: reaction.smileStart,
+    },
     setVideo,
     actions,
   }

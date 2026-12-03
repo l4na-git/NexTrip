@@ -16,6 +16,8 @@ export type SmileStart = { id: number; faceIndexes: number[]; points: { x: numbe
 export function useImageReaction(video: HTMLVideoElement | null, enabled: boolean, smileScope: string | null = null) {
   const [measurement] = useState(() => new ReactionMeasurement(DEFAULT_SMILE_CONFIG))
   const [absent, setAbsent] = useState(false)
+  // いま映っている顔の数。準備の画面で「何人見えているか」を出す
+  const [faceCount, setFaceCount] = useState(0)
   const [attempt, setAttempt] = useState(0)
   const [smileStart, setSmileStart] = useState<SmileStart | null>(null)
   const smilingRef = useRef<boolean[]>([])
@@ -36,6 +38,8 @@ export function useImageReaction(video: HTMLVideoElement | null, enabled: boolea
   const onFrame = useCallback(
     (frame: SmileFrame) => {
       setAbsent(measurement.update(frame.timestamp, frame.group).absent)
+      // 同じ数なら React が描画を省くので、毎フレーム渡してよい
+      setFaceCount(frame.faces.length)
       if (!watchSmilesRef.current) return
       const { smiling, started } = nextSmiles(smilingRef.current, frame.faces, DEFAULT_SMILE_CONFIG)
       smilingRef.current = smiling
@@ -68,5 +72,5 @@ export function useImageReaction(video: HTMLVideoElement | null, enabled: boolea
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
   // 読み込み中と失敗時は、見つからないのか判定できないので false
-  return { status, noFace: status === 'ready' && absent, smileStart, finish, reset, retry }
+  return { status, noFace: status === 'ready' && absent, faceCount, smileStart, finish, reset, retry }
 }
