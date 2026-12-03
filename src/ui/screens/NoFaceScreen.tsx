@@ -1,6 +1,5 @@
 import { CameraPreview } from '../components/CameraPreview'
 import { Screen } from '../components/Screen'
-import { ScreenHeader } from '../components/ScreenHeader'
 import { StopDialog } from '../components/StopDialog'
 import type { CameraState } from '../hooks/useCamera'
 import styles from './NoFaceScreen.module.css'
@@ -16,7 +15,6 @@ export function NoFaceScreen({ camera, onVideo, onStop }: Props) {
   return (
     <Screen orientation="landscape">
       <div className={styles.top}>
-        <ScreenHeader />
         <StopDialog onStop={onStop} />
       </div>
       <div className={styles.body}>

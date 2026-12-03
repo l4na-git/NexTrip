@@ -3,7 +3,6 @@ import { CameraPreview } from '../components/CameraPreview'
 import { FaceEmoji } from '../components/FaceEmoji'
 import { Placeholder } from '../components/Placeholder'
 import { Screen } from '../components/Screen'
-import { ScreenHeader } from '../components/ScreenHeader'
 import { StopDialog } from '../components/StopDialog'
 import { CANDIDATE_DURATION_MS } from '../../application/timing'
 import type { AtmosphereImage } from '../../domain/model'
@@ -60,7 +59,6 @@ export function CandidateScreen({
   return (
     <Screen orientation="landscape">
       <div className={styles.top}>
-        <ScreenHeader />
         <StopDialog onStop={onStop} onOpenChange={onOpenChange} />
       </div>
       <div className={styles.body}>
