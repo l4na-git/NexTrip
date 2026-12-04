@@ -8,9 +8,10 @@ import { useTripSession } from './useTripSession'
 // セッションと、カメラ・表情の検出をつなぐ。
 // どの画面で何を動かすか、外の状態が変わったときにどのイベントを送るかは application が決め、
 // ここでは副作用(計測の確定・リセット)をイベントと正しい順番で組み合わせるだけにする
-export function useTripController(repositories: Repositories) {
+// rotating は、回転の案内(画面を横にしてね)が出る向きかどうか
+export function useTripController(repositories: Repositories, rotating: boolean) {
   const { state, catalog, percents, ranked, selectedSpot, dispatch } = useTripSession(repositories)
-  const camera = useCamera(needsCamera(state.phase))
+  const camera = useCamera(needsCamera(state.phase, rotating))
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)
   const reaction = useImageReaction(
     video,

@@ -20,10 +20,10 @@ type Props = {
 // セッションの状態に合わせて、画面を出し分けるだけにする。
 // 画面遷移のルールは application、副作用の組み合わせは useTripController が持つ
 export default function App({ repositories }: Props) {
-  const { state, catalog, percents, ranked, selectedSpot, camera, detector, setVideo, actions } =
-    useTripController(repositories)
-  const { phase } = state
   const needsRotate = useNeedsRotate()
+  const { state, catalog, percents, ranked, selectedSpot, camera, detector, setVideo, actions } =
+    useTripController(repositories, needsRotate)
+  const { phase } = state
 
   // ホームは縦に長いので、下の方で「はじめる」を押しても、次の画面は上から見せる
   useEffect(() => {
