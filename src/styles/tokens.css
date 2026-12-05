@@ -33,8 +33,9 @@
   /* 縦向きの画面の中身の最大幅。Bootstrap のコンテナと同じく、575px までは画面いっぱい、
      576px 以上では 540px にする(縦向きのスマホは iPhone も Android もすべて画面いっぱいになる) */
   --width-portrait: 100%;
-  /* 横向きの画面の中身の最大幅。991px までは画面いっぱい(横向きのスマホは最大の iPhone Pro Max の 956px まですべて入る)、
-     992px 以上では 960px にする(Bootstrap の lg と同じ区切り) */
+  /* 横向きの画面の中身の最大幅。1023px までは画面いっぱい、1024px 以上では 960px にする。
+     区切りは、横向きのスマホ(iPhone Pro Max 956px、Pixel 9 Pro XL は資料により 921〜997px)がすべて画面いっぱいになり、
+     一番小さい iPad mini の横向き(1133px)は塗られる位置。960px は高さの上限 480px と合わせて、横向きのスマホに近い 2:1 にする */
   --width-landscape: 100%;
 
   --safe-top: env(safe-area-inset-top, 0px);
@@ -49,7 +50,7 @@
   }
 }
 
-@media (min-width: 992px) {
+@media (min-width: 1024px) {
   :root {
     --width-landscape: 960px;
   }
