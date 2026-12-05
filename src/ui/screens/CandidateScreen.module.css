@@ -150,10 +150,11 @@
   }
 }
 
+/* 横向きの画面はロゴを置かないので、「やめる」だけを右に寄せる */
 .top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   flex-shrink: 0;
 }

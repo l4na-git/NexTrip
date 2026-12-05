@@ -47,9 +47,11 @@ export const initialTripSession: TripSessionState = {
   selectedSpotId: null,
 }
 
-// カメラを動かす画面。確認〜候補表示の間だけ動かし、比較画面に進んだら(計測が終わったら)止める
-export function needsCamera(phase: Phase): boolean {
-  return phase === 'check' || phase === 'candidate'
+// カメラを動かす画面。確認〜候補表示の間だけ動かし、比較画面に進んだら(計測が終わったら)止める。
+// 確認画面では、横にするまで起動しない(許可の確認を回転の案内の上に出さず、映像も最初から横長で取る)。
+// 候補表示中は計測を途切れさせないよう、縦にされても止めない
+export function needsCamera(phase: Phase, rotating: boolean): boolean {
+  return (phase === 'check' && !rotating) || phase === 'candidate'
 }
 
 // 表情の検出(モデル)を用意しておく画面。

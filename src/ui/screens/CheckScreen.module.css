@@ -1,7 +1,8 @@
 .body {
   display: grid;
-  grid-template-columns: minmax(0, 360fr) minmax(0, 428fr);
-  gap: 24px;
+  /* Figma と同じく、説明 250 : 映像 410 の割合 */
+  grid-template-columns: minmax(0, 250fr) minmax(0, 410fr);
+  gap: 26px;
   flex: 1;
   min-height: 0;
 }
@@ -12,48 +13,57 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  /* 説明とボタンをひとまとまりにして、上下の真ん中に置く */
+  justify-content: center;
+  gap: 14px;
   min-height: 0;
-  padding-left: 7px;
 }
 
-/* 文章だけがスクロールし、ボタンは常に左下に残る */
+/* 収まらないときは文章だけがスクロールし、ボタンは常に見えるようにする */
 .text {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  flex: 1;
+  gap: 14px;
   min-height: 0;
   overflow-y: auto;
 }
 
 .title {
+  font-family: var(--font-round);
   font-size: 24px;
-  line-height: 33px;
+  line-height: 1.4;
   font-weight: 700;
   color: var(--color-on-bg);
 }
 
 .lead {
-  font-size: 14px;
-  line-height: 19px;
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 500;
   color: var(--color-on-bg);
 }
 
-/* 画面の下の方は背景が薄く白い文字が読みにくいので、長い説明や一覧は白いカードに載せる */
+/* 画面の下の方は背景が薄く白い文字が読みにくいので、長い説明や一覧は白いカードに載せる
+   (Figma は半透明のパネルに白い文字だが、薄い背景では明るさの差が約 2.4:1 しかない) */
 .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   flex-shrink: 0;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
   background: var(--color-surface);
-  font-size: 14px;
-  line-height: 19px;
+  font-size: 12px;
+  line-height: 1.65;
   color: var(--color-ink);
 }
 
+/* 11px では読みにくいので 12px にする */
+.note {
+  color: var(--color-muted);
+}
+
 .tips {
-  display: flex;
-  flex-direction: column;
   gap: 8px;
   margin: 0;
   list-style: none;
@@ -61,10 +71,20 @@
 
 .tip {
   display: flex;
+  align-items: center;
   gap: 8px;
-  font-size: 14px;
-  line-height: 19px;
-  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.tipIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-cta);
 }
 
 /* 「いくよ！」は弾むように出し、始まる感じを出す。
@@ -125,9 +145,66 @@
   }
 }
 
+/* 映像の枠を置く場所。枠の大きさを、この場所の幅と高さから決める */
+.previewCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  container-type: size;
+}
+
+/* 映像と同じ縦横比で、置き場所に収まるいちばん大きい大きさにする */
+.previewBox {
+  position: relative;
+  display: flex;
+  width: min(100cqw, 100cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  /* はみ出しは隠さない。笑顔になった瞬間の光は、映像の外側に出る */
+  border-radius: 18px;
+  background: #2b323b;
+}
+
+/* 枠の角丸で縁取るので、映像の縁の線はなくす */
+.previewBox video {
+  border: 0;
+}
+
 .preview {
+  flex: 1;
   font-size: 15px;
   line-height: 21px;
+}
+
+/* 見えている顔の数。映像の左上に重ねる */
+.faces {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.unavailable {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: inherit;
+  background: #3a4350;
+  font-size: 12px;
+  font-weight: 500;
+  color: #9fb3c8;
 }
 
 .action {
@@ -172,28 +249,12 @@
     gap: 8px;
   }
 
-  .title {
-    font-size: 20px;
-    line-height: 28px;
-  }
-
-  .lead,
-  .panel {
-    font-size: 13px;
-    line-height: 18px;
-  }
-
   .panel {
     padding: 8px 12px;
   }
 
   .tips {
     gap: 4px;
-  }
-
-  .tip {
-    font-size: 13px;
-    line-height: 18px;
   }
 }
 
@@ -202,7 +263,7 @@
     grid-template-columns: 1fr;
   }
 
-  .preview {
+  .previewCell {
     min-height: 160px;
   }
 }
