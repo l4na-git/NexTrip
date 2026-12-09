@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { Button } from '../components/Button'
 import { CandidateCard } from '../components/CandidateCard'
 import { Screen } from '../components/Screen'
@@ -23,6 +24,17 @@ export function CompareScreen({ cards, selectedId, onSelect, onDecide }: Props) 
   const others = cards.filter((c) => c !== selected)
   const rankOf = (card: CandidateCardView) => cards.indexOf(card) + 1
 
+  // 入れ替えるときは、同じ候補のカードが大きいカードと小さいカードの位置の間を動くようにする(View Transitions)。
+  // 対応していないブラウザでは、動きなしでそのまま入れ替える
+  const select = (id: string) => {
+    if (id === selected?.spotId) return
+    if (!document.startViewTransition) {
+      onSelect(id)
+      return
+    }
+    document.startViewTransition(() => flushSync(() => onSelect(id)))
+  }
+
   const card = (c: CandidateCardView, size: 'large' | 'small') => (
     <CandidateCard
       key={c.spotId}
@@ -30,7 +42,7 @@ export function CompareScreen({ cards, selectedId, onSelect, onDecide }: Props) 
       rank={rankOf(c)}
       size={size}
       compact={landscape}
-      onSelect={() => onSelect(c.spotId)}
+      onSelect={() => select(c.spotId)}
     />
   )
 

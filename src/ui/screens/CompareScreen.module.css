@@ -93,3 +93,17 @@
   flex: 0 1 350px;
   min-width: 0;
 }
+
+/* カードの入れ替えの動き。入れ替わったことを目で追える長さにする */
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
