@@ -47,9 +47,9 @@ describe('toCandidateCards', () => {
   it('関心度の区分に応じた文言を付ける', () => {
     const card = (interest: number) =>
       toCandidateCards([{ spot: spot('s', ['a']), interest }], keywords, {})[0].reaction
-    expect(card(50)).toBe('表情からの推定：反応が良い')
-    expect(card(25)).toBe('表情からの推定：関心が高そう')
-    expect(card(0)).toBe('表情からの推定：もう少し検討')
+    expect(card(50)).toBe('反応が良い')
+    expect(card(25)).toBe('気になる様子')
+    expect(card(0)).toBe('反応ひかえめ')
   })
 
   it('内訳は、スポットのキーワードを割合の大きい順に、ラベル付きで並べる', () => {
