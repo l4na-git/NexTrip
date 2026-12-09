@@ -1,124 +1,240 @@
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, 570fr) minmax(0, 226fr);
-  gap: 16px;
-  flex: 1;
-  min-height: 0;
+/* 画像を中身の枠(ほかの横向きの画面と同じく、広い画面では 960×480 まで)の端まで敷き、その上に文字やカメラを重ねる */
+.stage > div {
+  position: relative;
+  overflow: hidden;
+  background: #171a1c;
 }
 
-.photoArea {
-  container-type: size;
-  display: grid;
-  place-items: center;
-  min-height: 0;
+.photos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* 上と下を暗くぼかして、画像の上でも白い文字を読めるようにする */
+.photos::before,
+.photos::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* 重ねる画像(z-index 2 まで)より上に置く */
+  z-index: 3;
+  pointer-events: none;
+}
+
+.photos::before {
+  top: 0;
+  height: 28%;
+  background: linear-gradient(rgba(13, 15, 18, 0.45), rgba(13, 15, 18, 0));
+}
+
+.photos::after {
+  bottom: 0;
+  height: 52%;
+  background: linear-gradient(rgba(13, 15, 18, 0), rgba(13, 15, 18, 0.6));
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform-origin: left center;
+  /* 広がってくる画像の縁が下の画像と見分けられるよう、どの位置でも影を付けておく */
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.3);
+  /* 何が起きたか目で追えるよう、ゆっくり送る */
+  transition:
+    transform 0.8s ease-in-out,
+    border-radius 0.8s ease-in-out,
+    filter 0.8s ease-in-out;
+}
+
+/* 送るときは、前の画像は動かさず、右端の次の画像が大きくなって上に重なる。
+   重なる順を位置で決め、広がってくる画像がいつも上に来るようにする */
+.prev {
+  z-index: 0;
+  /* 下敷きになる画像を少し暗くし、上に重なっていく感じを出す */
+  filter: brightness(0.7);
+}
+
+.current {
+  z-index: 1;
+}
+
+/* 右端に 18px だけ見せる。高さは Figma(297/393)に合わせて縮め、上下の真ん中に置く。
+   角丸は縮めた分だけ小さく見えるので、見た目が 16px になるよう大きめにする */
+.next {
+  z-index: 2;
+  transform: translateX(calc(100% - 18px)) scale(0.755);
+  border-radius: 21px;
+  /* 次の次が右端へ滑り込むのは、今の画像が入れ替わり始めてから。同時に動くと右端の動きに気づきにくい */
+  transition-delay: 0.3s;
+}
+
+/* 次の次は、次と同じ大きさで画面のすぐ外の右に置く */
+.after {
+  z-index: 2;
+  transform: translateX(100%) scale(0.755);
+  border-radius: 21px;
+}
+
+.zoom {
+  width: 100%;
+  height: 100%;
+}
+
+.zooming {
+  animation: zoom var(--duration) linear forwards;
 }
 
 .photo {
-  /* 枠の幅と高さのどちらに当たっても 2:1 のまま収める */
-  width: min(100cqw, 100cqh * 2);
-  aspect-ratio: 2 / 1;
+  width: 100%;
+  height: 100%;
 }
 
-.detail {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-  min-height: 0;
-}
-
-.info {
-  /* 映像の光が少しかかっても、文字の後ろに回るよう手前に置く */
+.top {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-.count {
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
-  color: var(--color-on-bg);
-}
-
-.name {
-  font-family: var(--font-round);
-  font-size: 22px;
-  line-height: 30px;
-  font-weight: 700;
-  color: var(--color-on-bg);
-}
-
-.camera {
-  /* 候補名の下に残った高さをすべて使い、画面の縦幅に追従させる */
-  flex: 1 1 0;
-  min-height: 56px;
-}
-
-.progress {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  align-items: flex-end;
+  gap: 10px;
   flex-shrink: 0;
-  height: 32px;
+  padding-top: 8px;
 }
 
-.dots {
+.segments {
   display: flex;
-  gap: 8px;
+  gap: 6px;
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+.segment {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.35);
 }
 
 .done {
-  background: var(--color-accent);
-}
-
-.current {
-  background: var(--color-accent);
-  box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 5px var(--color-accent);
-}
-
-.track {
-  flex: 1;
-  min-width: 0;
-  height: 8px;
-  overflow: hidden;
-  border-radius: var(--radius-bar);
-  background: var(--color-accent-soft);
+  background: var(--color-on-bg);
 }
 
 .fill {
-  width: 100%;
+  display: block;
   height: 100%;
-  border-radius: var(--radius-bar);
-  background: var(--color-accent);
+  background: var(--color-cta);
   transform-origin: left center;
   animation: fill var(--duration) linear forwards;
 }
 
-.next {
+.bottom {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-bottom: 24px;
+}
+
+/* 右端に見せている次の画像に、カメラが重ならないようにする */
+.withNext {
+  padding-right: 20px;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--color-on-bg);
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.count::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-cta);
+}
+
+.total {
+  font-weight: 500;
+}
+
+.name {
+  font-family: var(--font-round);
+  font-size: 40px;
+  line-height: 1.3;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.cameraArea {
+  position: relative;
   flex-shrink: 0;
+}
+
+/* 幅だけ決め、高さは映像の縦横比に任せる(上下や左右に余白の帯が出ない) */
+.camera {
+  width: 176px;
+}
+
+/* 映像が出るまでは、Figma の大きさの暗い枠を出す */
+.camera:not(:has(video)) {
+  height: 120px;
+  border: 2px solid var(--color-on-bg);
+  background: #383d45;
+}
+
+.camera video {
+  width: 100%;
+  max-height: none;
+  border: 2px solid var(--color-on-bg);
+}
+
+/* 右端の次の画像の上に重ねる、押せる範囲。見えている 18px より広く、指が当たる幅を取る */
+.nextButton {
+  position: absolute;
+  top: 12%;
+  right: 0;
+  bottom: 12%;
+  z-index: 2;
+  width: 44px;
   padding: 0;
   border: 0;
   background: none;
-  font-size: 14px;
-  line-height: 19px;
-  font-weight: 600;
-  color: var(--color-accent);
-  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nextButton:focus-visible {
+  outline: 3px solid var(--color-cta);
+  outline-offset: -3px;
+  border-radius: 16px 0 0 16px;
+}
+
+@keyframes zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
 }
 
 @keyframes fill {
@@ -130,31 +246,25 @@
   }
 }
 
+/* 動きを減らす設定では、送る動きとズームをやめ、表示中の区切りは最初から塗っておく */
 @media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: none;
+  }
+
+  .zooming,
   .fill {
-    display: none;
+    animation: none;
   }
 }
 
-@media (orientation: portrait) {
-  .body {
-    grid-template-columns: 1fr;
+/* 高さの低い画面では、名前を小さくしてカメラと重ならないようにする */
+@media (max-height: 340px) {
+  .name {
+    font-size: 30px;
   }
 
-  .photoArea {
-    container-type: inline-size;
+  .bottom {
+    padding-bottom: 12px;
   }
-
-  .photo {
-    width: 100%;
-  }
-}
-
-/* 横向きの画面はロゴを置かないので、「やめる」だけを右に寄せる */
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  flex-shrink: 0;
 }
