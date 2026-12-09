@@ -16,6 +16,9 @@ export function useMediaQuery(query: string) {
   )
 }
 
+// 横の形にするのは、横向きのスマホのように高さが足りないときだけ。PC やタブレットは縦の形の方が、中身を大きく見せられる
+export const SHORT_LANDSCAPE = '(orientation: landscape) and (max-height: 500px)'
+
 // タッチ操作が主体の端末(スマホ)が縦向きのときだけ true。PC では常に false。
 export function useNeedsRotate() {
   const isTouch = useMediaQuery('(pointer: coarse) and (hover: none)')

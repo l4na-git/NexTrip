@@ -1,60 +1,148 @@
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, 430fr) minmax(0, 362fr);
-  gap: 20px;
-  align-items: start;
-  flex: 1;
-  min-height: 0;
-  padding: 24px 0 0 7px;
+/* 写真は、画面(横の形では中身の枠を含む外側)いっぱいに敷き、その上に文字やボタンを重ねる */
+.screen {
+  position: relative;
+  overflow: hidden;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+/* 上と下を暗くして、写真の上でも白い文字を読めるようにする */
+.backdrop::before,
+.backdrop::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.backdrop::before {
+  top: 0;
+  height: 18%;
+  background: linear-gradient(rgba(10, 15, 26, 0.45), rgba(10, 15, 26, 0));
+}
+
+.backdrop::after {
+  bottom: 0;
+  height: 61%;
+  background: linear-gradient(rgba(10, 15, 26, 0), rgba(10, 15, 26, 0.82));
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.top,
+.credit,
+.decision {
+  position: relative;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.logo {
+  padding-left: 0;
+  font-size: 20px;
+}
+
+.restart {
+  margin-left: auto;
+}
+
+.credit {
+  align-self: flex-start;
+  max-width: 240px;
+  margin-top: auto;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--color-on-bg);
+  overflow-wrap: anywhere;
+}
+
+.credit a {
+  color: inherit;
 }
 
 .decision {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: auto;
+}
+
+/* 出典があるときは、出典の下に続ける */
+.credit + .decision {
+  margin-top: 40px;
 }
 
 .label {
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
-  color: var(--color-on-bg);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-cta);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--color-cta-ink);
 }
 
 .title {
-  font-size: 28px;
-  line-height: 38px;
+  font-family: var(--font-round);
+  font-size: 36px;
+  line-height: 1.35;
   font-weight: 700;
   color: var(--color-on-bg);
+  overflow-wrap: anywhere;
 }
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.footer {
-  display: flex;
-  justify-content: flex-end;
-  flex-shrink: 0;
-}
-
-.map {
+  gap: 12px;
   width: 100%;
-  height: 100%;
-  max-height: 255px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--color-accent-soft);
+  margin-top: 12px;
 }
 
-@media (orientation: portrait) {
-  .body {
-    grid-template-columns: 1fr;
-  }
+/* 横の形(横向きのスマホ)。文字とボタンは左に寄せ、出典は右下に置く */
+.landscape .backdrop::before {
+  bottom: 0;
+  right: auto;
+  width: 66%;
+  height: auto;
+  background: linear-gradient(to right, rgba(10, 15, 26, 0.78), rgba(10, 15, 26, 0));
+}
 
-  .map {
-    height: 200px;
-  }
+.landscape .backdrop::after {
+  height: 26%;
+  background: linear-gradient(rgba(10, 15, 26, 0), rgba(10, 15, 26, 0.45));
+}
+
+.landscape .decision {
+  gap: 10px;
+  margin-top: 0;
+}
+
+.landscape .title {
+  font-size: 30px;
+}
+
+.landscape .actions {
+  width: auto;
+  margin-top: 6px;
+}
+
+.landscape .credit {
+  order: 1;
+  align-self: flex-end;
 }

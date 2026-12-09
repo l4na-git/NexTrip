@@ -3,7 +3,7 @@ import { Button } from '../components/Button'
 import { CandidateCard } from '../components/CandidateCard'
 import { Screen } from '../components/Screen'
 import { ScreenHeader } from '../components/ScreenHeader'
-import { useMediaQuery } from '../hooks/useNeedsRotate'
+import { SHORT_LANDSCAPE, useMediaQuery } from '../hooks/useNeedsRotate'
 import type { CandidateCardView } from '../presenters/candidateCards'
 import styles from './CompareScreen.module.css'
 
@@ -14,9 +14,6 @@ type Props = {
   onSelect: (id: string) => void
   onDecide: () => void
 }
-
-// 横の形は、横向きのスマホのように高さが足りないときだけ。PC やタブレットは縦の形の方が、選んでいるカードを大きく見せられる
-const SHORT_LANDSCAPE = '(orientation: landscape) and (max-height: 500px)'
 
 export function CompareScreen({ cards, selectedId, onSelect, onDecide }: Props) {
   const landscape = useMediaQuery(SHORT_LANDSCAPE)
