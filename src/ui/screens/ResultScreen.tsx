@@ -13,6 +13,7 @@ type Props = {
 
 export function ResultScreen({ spot, onRestart }: Props) {
   const landscape = useMediaQuery(SHORT_LANDSCAPE)
+  const canShare = typeof navigator.share === 'function'
 
   const openMap = () => {
     const query = encodeURIComponent(`${spot.lat},${spot.lng}`)
@@ -20,7 +21,6 @@ export function ResultScreen({ spot, onRestart }: Props) {
   }
 
   const share = () => {
-    if (!navigator.share) return
     void navigator.share({ title: 'NexTrip', text: `${spot.name}に行こう` }).catch(() => {})
   }
 
@@ -54,9 +54,12 @@ export function ResultScreen({ spot, onRestart }: Props) {
           <Button size="lg" fullWidth={!landscape} onClick={openMap}>
             地図を開く
           </Button>
-          <Button size="lg" variant="soft" onClick={share}>
-            共有
-          </Button>
+          {/* 共有できない環境(Firefox の PC 版など)では、押しても何も起きないので出さない */}
+          {canShare && (
+            <Button size="lg" variant="soft" onClick={share}>
+              共有
+            </Button>
+          )}
         </div>
       </section>
     </Screen>
