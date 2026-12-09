@@ -32,7 +32,11 @@ export function CompareScreen({ cards, selectedId, onSelect, onDecide }: Props) 
       onSelect(id)
       return
     }
-    document.startViewTransition(() => flushSync(() => onSelect(id)))
+    // 入れ替え後のカードの写真は作り直されるので、描けるまで待ってから動かす(待たないとスマホで白い四角になる)
+    document.startViewTransition(async () => {
+      flushSync(() => onSelect(id))
+      await Promise.all([...document.images].map((img) => img.decode().catch(() => {})))
+    })
   }
 
   const card = (c: CandidateCardView, size: 'large' | 'small') => (

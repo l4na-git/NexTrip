@@ -29,7 +29,7 @@ export function CandidateCard({ card, rank, size, compact = false, onSelect }: P
         <span className={styles.photoArea}>
           {card.photo ? (
             // 名前は下に書いてあるので、読み上げでは写真を飛ばす
-            <img src={card.photo.src} alt="" loading="lazy" className={styles.photo} />
+            <img src={card.photo.src} alt="" className={styles.photo} />
           ) : (
             <Placeholder label="［ 写真 ］" size="sm" radius={2} className={styles.photo} />
           )}

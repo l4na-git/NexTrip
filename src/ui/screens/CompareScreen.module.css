@@ -100,6 +100,20 @@
   animation-timing-function: ease-in-out;
 }
 
+/* 既定では前後の絵を重ねて入れ替えるが、大きいカードと小さいカードは見た目が違うので、
+   消えかけの前の絵が残像(反射)に見える。前の絵は出さず、後の絵だけを元の位置と大きさから動かす */
+::view-transition-old(*) {
+  display: none;
+}
+
+::view-transition-new(*) {
+  /* 比率の違う枠でも下にはみ出さないよう、枠の高さに合わせ、はみ出す分は上をそろえて切る */
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
