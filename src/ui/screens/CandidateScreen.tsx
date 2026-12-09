@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
+import checkIcon from '../assets/check-ink.svg'
 import { CameraPreview } from '../components/CameraPreview'
 import { FaceEmoji } from '../components/FaceEmoji'
 import { Placeholder } from '../components/Placeholder'
@@ -7,7 +8,7 @@ import { StopDialog } from '../components/StopDialog'
 import { CANDIDATE_DURATION_MS } from '../../application/timing'
 import type { AtmosphereImage } from '../../domain/model'
 import type { CameraState } from '../hooks/useCamera'
-import type { SmileStart } from '../hooks/useImageReaction'
+import { MAX_FACES, type SmileStart } from '../hooks/useImageReaction'
 import styles from './CandidateScreen.module.css'
 
 type Props = {
@@ -17,6 +18,8 @@ type Props = {
   // 見ていた画像の位置を渡して、次へ進む
   onNext: (index: number) => void
   onVideo: (video: HTMLVideoElement | null) => void
+  // いま映っている顔の数。最初のコマを検出するまでは null
+  faceCount: number | null
   // 誰かが笑顔になった瞬間。笑顔に反応する演出のきっかけにする
   smileStart: SmileStart | null
   onStop: () => void
@@ -41,6 +44,7 @@ export function CandidateScreen({
   index,
   onNext,
   onVideo,
+  faceCount,
   smileStart,
   onStop,
   onResume,
@@ -115,6 +119,17 @@ export function CandidateScreen({
           <h1 className={styles.name}>{image.label}</h1>
         </div>
         <div className={styles.cameraArea}>
+          {/* 誰かが映像から外れたら気づけるように、見えている人数を出す。笑顔は数えない(笑わないといけない圧を出さない)。
+              0 人が続くと顔が見つからない画面に替わるので、0 人と検出前は出さない */}
+          {!!faceCount && (
+            <p className={styles.faces}>
+              {/* カメラ準備の画面の人数の札と同じアイコンにする(☺ だと笑顔の人数に読める) */}
+              <span className={styles.facesIcon}>
+                <img src={checkIcon} alt="" width={12} height={12} />
+              </span>
+              {faceCount >= MAX_FACES ? `${MAX_FACES}人以上が見ています` : `${faceCount}人が見ています`}
+            </p>
+          )}
           <CameraPreview
             {...camera}
             placeholder="ライブカメラ"

@@ -74,6 +74,7 @@ export default function App({ repositories }: Props) {
           index={state.candidateIndex}
           onNext={actions.finishImage}
           onVideo={setVideo}
+          faceCount={detector.faceCount}
           smileStart={detector.smileStart}
           onStop={actions.backToStart}
           onResume={actions.resumeImage}
