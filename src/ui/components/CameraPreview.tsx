@@ -4,7 +4,7 @@ import styles from './CameraPreview.module.css'
 
 type Props = CameraState & {
   placeholder: string
-  variant?: 'soft' | 'outline'
+  variant?: 'soft' | 'outline' | 'dark'
   radius?: number
   className?: string
   // 映像の <video> 要素を受け取る(表情の検出用)。毎回変わる関数を渡すと再取得が繰り返されるので、安定した関数を渡す

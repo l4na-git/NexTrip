@@ -1,21 +1,25 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import cameraOffIcon from '../assets/camera-off.svg'
+import checkIcon from '../assets/check-ink.svg'
 import { Button } from '../components/Button'
 import { CameraPreview } from '../components/CameraPreview'
 import { FaceEmoji } from '../components/FaceEmoji'
 import { Screen } from '../components/Screen'
-import { ScreenHeader } from '../components/ScreenHeader'
 import type { CameraErrorReason, CameraState } from '../hooks/useCamera'
 import { canStartCandidate } from '../../application/cameraGate'
 import { GET_READY_MS } from '../../application/timing'
 import type { SmileMeterStatus } from '../hooks/useSmileMeter'
-import type { SmileStart } from '../hooks/useImageReaction'
+import { MAX_FACES, type SmileStart } from '../hooks/useImageReaction'
 import styles from './CheckScreen.module.css'
 
 // カメラが使えない原因ごとの案内。確認を閉じただけなら再試行で許可を求め直せるので、設定への案内はその次に置く
-const cameraErrorGuides: Record<CameraErrorReason, { title: string; lead: string; retryable: boolean }> = {
+// note は小さい字で添える補足
+const cameraErrorGuides: Record<CameraErrorReason, { title: string; lead: string; note?: string; retryable: boolean }> = {
   denied: {
     title: 'カメラを許可してください',
-    lead: '「もう一度試す」を押し、カメラの使用を求められたら「許可」を選んでください。確認が表示されない場合は、ブラウザの設定(サイトの権限)でこのサイトのカメラを許可してから、もう一度お試しください。',
+    // ボタン名はブラウザごとに違うので、「「許可」を選んで」ではなく、何をするかを書く
+    lead: '「もう一度試す」を押して、確認が出たらカメラを「許可」してください。',
+    note: '確認が出ないときは、ブラウザの設定（サイトの権限）でカメラを許可してください。',
     retryable: true,
   },
   inUse: {
@@ -40,12 +44,22 @@ const cameraErrorGuides: Record<CameraErrorReason, { title: string; lead: string
   },
 }
 
-const tips = ['全員の顔が枠の中に入っているか', '明るさは十分か', '顔が隠れていないか']
+// アプリは明るさなどを判定していないので、確かめ終わったように見える言い切りではなく、自分で確かめる問いにする
+const tips = ['全員の顔が写っているか', '明るさは十分か', '顔が隠れていないか']
+
+// 人数の札の文言。検出は MAX_FACES 人までなので、上限に届いたら「以上」にする(実際より少なく見せない)
+function facesLabel(faceCount: number | null) {
+  if (faceCount === null) return 'みんなを探しています…'
+  if (faceCount === 0) return '誰も見つかりません'
+  return faceCount >= MAX_FACES ? `${MAX_FACES}人以上の顔が見えています` : `${faceCount}人の顔が見えています`
+}
 
 type Props = {
   camera: CameraState
   // 表情を検出するモデルの読み込み状況。準備ができるまで次へ進ませない
   detector: SmileMeterStatus
+  // いま映っている顔の数。最初のコマを検出するまでは null
+  faceCount: number | null
   // 誰かが笑顔になった瞬間。笑顔に反応する演出のきっかけにする
   smileStart: SmileStart | null
   onVideo: (video: HTMLVideoElement | null) => void
@@ -56,9 +70,43 @@ type Props = {
   onBack: () => void
 }
 
-export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, onConfirm, onRetryCamera, onBack }: Props) {
+export function CheckScreen({
+  camera,
+  detector,
+  faceCount,
+  smileStart,
+  onVideo,
+  onRetry,
+  onConfirm,
+  onRetryCamera,
+  onBack,
+}: Props) {
   const guide = camera.error ? cameraErrorGuides[camera.reason ?? 'unknown'] : null
   const canStart = canStartCandidate(camera, detector === 'ready')
+  // 映像の枠を映像と同じ縦横比にして、上下や左右に余白の帯が出ないようにする。分からない間は 4:3。
+  // getSettings() は実際の映像と縦横が食い違うことがある(iOS)ので、届いている映像の大きさを測り、変わるたびに測り直す
+  const [video, setVideo] = useState<HTMLVideoElement | null>(null)
+  const [ratio, setRatio] = useState(4 / 3)
+  const handleVideo = useCallback(
+    (v: HTMLVideoElement | null) => {
+      setVideo(v)
+      onVideo(v)
+    },
+    [onVideo],
+  )
+  useEffect(() => {
+    if (!video) return
+    const measure = () => {
+      if (video.videoWidth && video.videoHeight) setRatio(video.videoWidth / video.videoHeight)
+    }
+    measure()
+    video.addEventListener('loadedmetadata', measure)
+    video.addEventListener('resize', measure)
+    return () => {
+      video.removeEventListener('loadedmetadata', measure)
+      video.removeEventListener('resize', measure)
+    }
+  }, [video])
   // 「はじめる」のあと、「いくよ！」を見せて構える間を取る
   const [starting, setStarting] = useState(false)
   // 待っている途中でカメラや検出が使えなくなったら、待つのをやめる(描画中に state を合わせる)
@@ -72,7 +120,6 @@ export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, on
 
   return (
     <Screen orientation="landscape">
-      <ScreenHeader />
       <div className={styles.body}>
         <section className={styles.explanation}>
           {/* 「いくよ！」への切り替えを読み上げる。エラーの案内は自分の role="alert" で読まれるので、二重にならないよう外す */}
@@ -80,28 +127,34 @@ export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, on
             {guide ? (
               <>
                 <h1 className={styles.title}>{guide.title}</h1>
-                <p className={styles.panel} role="alert">
-                  {guide.lead}
-                </p>
+                <div className={styles.panel} role="alert">
+                  <p>{guide.lead}</p>
+                  {guide.note && <p className={styles.note}>{guide.note}</p>}
+                </div>
               </>
             ) : starting ? (
               <>
                 <h1 className={`${styles.title} ${styles.ready}`}>いくよ！</h1>
-                <p className={styles.lead}>写真が出てきたら思ったままの反応をしてね。</p>
+                <p className={styles.lead}>あなたの「いいな」を表情で伝えてね。</p>
                 <div className={styles.track} aria-hidden="true">
                   <div className={styles.fill} style={{ '--duration': `${GET_READY_MS}ms` } as CSSProperties} />
                 </div>
               </>
             ) : (
               <>
-                <h1 className={styles.title}>全員写っているか確認</h1>
+                <h1 className={styles.title}>みんな写ってる？</h1>
+                {/* PC やタブレットでも使うので「スマホ」ではなく「端末」と書く */}
                 <p className={styles.lead}>
-                  スマホの位置を調整して、参加する人全員がプレビューに写るようにしてください。
+                  全員の顔がカメラに写るように、
+                  <br />
+                  端末の位置を調整してね。
                 </p>
                 <ul className={`${styles.panel} ${styles.tips}`}>
                   {tips.map((tip) => (
                     <li key={tip} className={styles.tip}>
-                      <span aria-hidden="true">✓</span>
+                      <span className={styles.tipIcon}>
+                        <img src={checkIcon} alt="" width={12} height={12} />
+                      </span>
                       {tip}
                     </li>
                   ))}
@@ -147,7 +200,38 @@ export function CheckScreen({ camera, detector, smileStart, onVideo, onRetry, on
             )}
           </div>
         </section>
-        <CameraPreview {...camera} placeholder="カメラを起動中…" onVideo={onVideo} glow={smileStart?.id} className={styles.preview} />
+        {/* 映像は切り取らずに全体を見せる(端の人が切れないように)。枠は映像の縦横比に合わせる */}
+        <div className={styles.previewCell}>
+          <div className={styles.previewBox} style={{ '--ratio': ratio } as CSSProperties}>
+            {guide ? (
+              <div className={styles.unavailable}>
+                <img src={cameraOffIcon} alt="" width={48} height={48} />
+                <p>カメラが使えません</p>
+              </div>
+            ) : (
+              <CameraPreview
+                {...camera}
+                placeholder="カメラを起動中…"
+                variant="dark"
+                radius={18}
+                onVideo={handleVideo}
+                glow={smileStart?.id}
+                className={styles.preview}
+              />
+            )}
+            {/* 全員が写っているかを一目で確かめられるように、見えている顔の数を出す。変わったら読み上げる */}
+            {!guide && camera.stream && detector === 'ready' && (
+              <p className={styles.faces} role="status">
+                {!!faceCount && (
+                  <span className={styles.tipIcon}>
+                    <img src={checkIcon} alt="" width={12} height={12} />
+                  </span>
+                )}
+                {facesLabel(faceCount)}
+              </p>
+            )}
+          </div>
+        </div>
         <FaceEmoji smileStart={smileStart} />
       </div>
     </Screen>

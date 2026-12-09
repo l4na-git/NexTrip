@@ -168,7 +168,11 @@ describe('カメラと検出を動かす画面', () => {
   const where = (predicate: (phase: Phase) => boolean) => phases.filter(predicate)
 
   it('カメラは確認画面と候補表示だけで動かす', () => {
-    expect(where(needsCamera)).toEqual(['check', 'candidate'])
+    expect(where((phase) => needsCamera(phase, false))).toEqual(['check', 'candidate'])
+  })
+
+  it('確認画面では、横にするまでカメラを起動しない。候補表示中は縦にされても止めない', () => {
+    expect(where((phase) => needsCamera(phase, true))).toEqual(['candidate'])
   })
 
   it('検出のモデルは、同意の時点から候補表示まで用意しておく', () => {

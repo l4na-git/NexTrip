@@ -5,7 +5,8 @@ import { DEFAULT_SMILE_CONFIG } from '../../domain/reaction/config'
 import { nextSmiles } from '../../domain/reaction/smileStart'
 import { useSmileMeter, type SmileFrame } from './useSmileMeter'
 
-const MAX_FACES = 5
+// 一度に検出する顔の数の上限。これ以上いても数はここで止まる
+export const MAX_FACES = 5
 
 // 誰かが笑顔になった瞬間。id は毎回増えるので、演出のきっかけ(key など)に使う。
 // points は笑顔になった人の顔の上端の、画面上の位置(px)
@@ -16,6 +17,14 @@ export type SmileStart = { id: number; faceIndexes: number[]; points: { x: numbe
 export function useImageReaction(video: HTMLVideoElement | null, enabled: boolean, smileScope: string | null = null) {
   const [measurement] = useState(() => new ReactionMeasurement(DEFAULT_SMILE_CONFIG))
   const [absent, setAbsent] = useState(false)
+  // いま映っている顔の数。準備の画面で「何人見えているか」を出す。
+  // 映像が変わったら、最初のコマを検出するまでは前の数を見せないよう null(まだわからない)に戻す(描画中に state を合わせる)
+  const [faceCount, setFaceCount] = useState<number | null>(null)
+  const [prevVideo, setPrevVideo] = useState(video)
+  if (prevVideo !== video) {
+    setPrevVideo(video)
+    setFaceCount(null)
+  }
   const [attempt, setAttempt] = useState(0)
   const [smileStart, setSmileStart] = useState<SmileStart | null>(null)
   const smilingRef = useRef<boolean[]>([])
@@ -36,6 +45,8 @@ export function useImageReaction(video: HTMLVideoElement | null, enabled: boolea
   const onFrame = useCallback(
     (frame: SmileFrame) => {
       setAbsent(measurement.update(frame.timestamp, frame.group).absent)
+      // 同じ数なら React が描画を省くので、毎フレーム渡してよい
+      setFaceCount(frame.faces.length)
       if (!watchSmilesRef.current) return
       const { smiling, started } = nextSmiles(smilingRef.current, frame.faces, DEFAULT_SMILE_CONFIG)
       smilingRef.current = smiling
@@ -68,5 +79,5 @@ export function useImageReaction(video: HTMLVideoElement | null, enabled: boolea
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
   // 読み込み中と失敗時は、見つからないのか判定できないので false
-  return { status, noFace: status === 'ready' && absent, smileStart, finish, reset, retry }
+  return { status, noFace: status === 'ready' && absent, faceCount, smileStart, finish, reset, retry }
 }

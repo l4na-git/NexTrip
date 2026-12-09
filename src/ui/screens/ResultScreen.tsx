@@ -1,7 +1,6 @@
 import { Button } from '../components/Button'
 import { OsmMap } from '../components/OsmMap'
 import { Screen } from '../components/Screen'
-import { ScreenHeader } from '../components/ScreenHeader'
 import type { Spot } from '../../domain/model'
 import styles from './ResultScreen.module.css'
 
@@ -24,7 +23,6 @@ export function ResultScreen({ spot, onRestart }: Props) {
 
   return (
     <Screen orientation="landscape">
-      <ScreenHeader />
       <div className={styles.body}>
         <section className={styles.decision}>
           <p className={styles.label}>みんなの反応を参考に決定</p>

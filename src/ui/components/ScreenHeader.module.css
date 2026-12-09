@@ -8,10 +8,3 @@
   color: var(--color-on-bg);
 }
 
-/* 高さが低い端末では、候補やカメラの表示を優先する */
-@media (max-height: 340px) {
-  .header {
-    font-size: 20px;
-    line-height: 24px;
-  }
-}
