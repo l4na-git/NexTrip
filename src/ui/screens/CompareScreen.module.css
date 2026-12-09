@@ -1,32 +1,95 @@
-.title {
-  flex-shrink: 0;
-  padding-left: 7px;
-  font-size: 22px;
-  line-height: 30px;
-  font-weight: 700;
+.portrait {
+  gap: 16px;
+}
+
+.logo {
+  padding-left: 0;
+  font-size: 20px;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
   color: var(--color-on-bg);
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  /* カードの段と、その下の出典の段。出典の有無や行数が違っても、カードの高さをそろえる */
-  grid-template-rows: minmax(min-content, 1fr) auto;
-  gap: 12px;
-  flex: 1;
-  padding: 0 7px;
+.title {
+  font-family: var(--font-round);
+  font-size: 26px;
+  line-height: 1.35;
+  font-weight: 700;
 }
 
-.action {
+.lead {
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+/* 縦の形 */
+.others {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* 背景のグラデーションの薄いところに乗るので、白ではなく濃い色で書く */
+.othersTitle {
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--color-cta-ink);
+}
+
+.otherCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  align-items: start;
+}
+
+/* 「ここに決める」は画面の下に留める。画面の余白を打ち消して、左右と下の端まで広げる */
+.action {
+  position: sticky;
+  bottom: 0;
+  margin: auto calc(-1 * (var(--safe-right) + 24px)) calc(-1 * (var(--safe-bottom) + 24px))
+    calc(-1 * (var(--safe-left) + 24px));
+  padding: 14px calc(var(--safe-right) + 24px) calc(var(--safe-bottom) + 28px)
+    calc(var(--safe-left) + 24px);
+  background: rgba(255, 255, 255, 0.94);
+}
+
+/* 横の形(横向きのスマホ) */
+.landscapeTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   flex-shrink: 0;
 }
 
-@media (orientation: portrait) {
-  .cards {
-    grid-template-columns: 1fr;
-    grid-template-rows: none;
-    grid-auto-rows: auto;
-  }
+.landscapeTop .title {
+  font-size: 20px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  flex: 1;
+  min-height: 0;
+}
+
+.side {
+  flex: 0 1 124px;
+  min-width: 0;
+}
+
+.center {
+  flex: 0 1 350px;
+  min-width: 0;
 }
