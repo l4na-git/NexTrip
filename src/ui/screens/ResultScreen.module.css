@@ -1,45 +1,5 @@
-/* 写真は、画面(横の形では中身の枠を含む外側)いっぱいに敷き、その上に文字やボタンを重ねる */
-.screen {
-  position: relative;
-  overflow: hidden;
-}
-
-.backdrop {
-  position: absolute;
-  inset: 0;
-}
-
-/* 上と下を暗くして、写真の上でも白い文字を読めるようにする */
-.backdrop::before,
-.backdrop::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-}
-
-.backdrop::before {
-  top: 0;
-  height: 18%;
-  background: linear-gradient(rgba(10, 15, 26, 0.45), rgba(10, 15, 26, 0));
-}
-
-.backdrop::after {
-  bottom: 0;
-  height: 61%;
-  background: linear-gradient(rgba(10, 15, 26, 0), rgba(10, 15, 26, 0.82));
-}
-
-.photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.top,
-.credit,
-.decision {
-  position: relative;
+.portrait {
+  gap: 16px;
 }
 
 .top {
@@ -58,16 +18,31 @@
   margin-left: auto;
 }
 
+/* 写真は比較画面のカードと同じく、白い枠と影で 1 枚の写真として見せる */
+.photoCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 10px 8px;
+  border-radius: 4px;
+  background: var(--color-surface);
+  box-shadow: 0 16px 36px rgba(20, 31, 64, 0.28);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+/* 出典は省けないので、切らずに折り返す */
 .credit {
-  align-self: flex-start;
-  max-width: 240px;
-  margin-top: auto;
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.5);
   font-size: 10px;
   line-height: 1.5;
-  color: var(--color-on-bg);
+  color: var(--color-muted);
   overflow-wrap: anywhere;
 }
 
@@ -75,17 +50,12 @@
   color: inherit;
 }
 
-.decision {
+.info {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
-  margin-top: auto;
-}
-
-/* 出典があるときは、出典の下に続ける */
-.credit + .decision {
-  margin-top: 40px;
+  gap: 10px;
+  min-width: 0;
 }
 
 .label {
@@ -100,49 +70,83 @@
 
 .title {
   font-family: var(--font-round);
-  font-size: 36px;
+  font-size: 30px;
   line-height: 1.35;
   font-weight: 700;
   color: var(--color-on-bg);
   overflow-wrap: anywhere;
 }
 
+.map {
+  width: 100%;
+  height: 200px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--color-accent-soft);
+  box-shadow: 0 4px 10px rgba(20, 31, 64, 0.12);
+}
+
 .actions {
   display: flex;
   gap: 12px;
-  width: 100%;
-  margin-top: 12px;
 }
 
-/* 横の形(横向きのスマホ)。文字とボタンは左に寄せ、出典は右下に置く */
-.landscape .backdrop::before {
+/* 「地図を開く」は比較画面の「ここに決める」と同じく、画面の下に留める */
+.action {
+  position: sticky;
   bottom: 0;
-  right: auto;
-  width: 66%;
-  height: auto;
-  background: linear-gradient(to right, rgba(10, 15, 26, 0.78), rgba(10, 15, 26, 0));
+  margin: auto calc(-1 * (var(--safe-right) + 24px)) calc(-1 * (var(--safe-bottom) + 24px))
+    calc(-1 * (var(--safe-left) + 24px));
+  padding: 14px calc(var(--safe-right) + 24px) calc(var(--safe-bottom) + 28px)
+    calc(var(--safe-left) + 24px);
+  background: rgba(255, 255, 255, 0.94);
 }
 
-.landscape .backdrop::after {
-  height: 26%;
-  background: linear-gradient(rgba(10, 15, 26, 0), rgba(10, 15, 26, 0.45));
+/* 横の形(横向きのスマホ)。写真は高さいっぱいの 3:4 にし、残りの幅に名前・地図・ボタンを置く */
+.row {
+  display: flex;
+  gap: 24px;
+  flex: 1;
+  min-height: 0;
 }
 
-.landscape .decision {
+/* 横では、出典を含めたカードを高さいっぱいの 3:4 にし、写真は出典の残りを埋める */
+.row .photoCard {
+  flex-shrink: 0;
+  height: 100%;
+  aspect-ratio: 3 / 4;
+}
+
+.row .photo {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
   gap: 10px;
-  margin-top: 0;
+  flex: 1;
+  min-width: 0;
 }
 
-.landscape .title {
-  font-size: 30px;
+.sideTop {
+  display: flex;
 }
 
-.landscape .actions {
-  width: auto;
-  margin-top: 6px;
+.side .info {
+  flex: 1;
+  min-height: 0;
 }
 
-.landscape .credit {
-  order: 1;
-  align-self: flex-end;
+.side .title {
+  font-size: 24px;
+}
+
+.side .map {
+  flex: 1;
+  height: auto;
+  min-height: 0;
 }
