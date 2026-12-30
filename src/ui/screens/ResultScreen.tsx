@@ -26,7 +26,8 @@ export function ResultScreen({ spot, onRestart }: Props) {
     void navigator.share({ title: 'NexTrip', text: `${spot.name}に行こう` }).catch(() => {})
   }
 
-  // 計測結果を捨てる操作なので、「地図を開く」から離れた上に、サブの見た目で置く
+  // 計測結果を捨てる操作なので、「地図を開く」から離れた上に、サブの見た目で置く。
+  // Tab で先に当たらないよう、コードでは「地図を開く」の後ろに書き、CSS で上に出す
   const restart = (
     <span className={styles.restart}>
       <Button variant="soft" onClick={onRestart}>
@@ -77,9 +78,9 @@ export function ResultScreen({ spot, onRestart }: Props) {
         <div className={styles.row}>
           {photo}
           <div className={styles.side}>
-            <div className={styles.sideTop}>{restart}</div>
             {info}
             {actions}
+            <div className={styles.sideTop}>{restart}</div>
           </div>
         </div>
       </Screen>
@@ -90,11 +91,11 @@ export function ResultScreen({ spot, onRestart }: Props) {
     <Screen orientation="portrait" className={styles.portrait}>
       <div className={styles.top}>
         <ScreenHeader className={styles.logo} />
-        {restart}
       </div>
       {photo}
       {info}
       <div className={styles.action}>{actions}</div>
+      {restart}
     </Screen>
   )
 }

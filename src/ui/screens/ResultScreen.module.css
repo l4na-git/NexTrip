@@ -1,12 +1,13 @@
 .portrait {
+  position: relative;
   gap: 16px;
 }
 
+/* 右上の「最初の画面に戻る」と同じ高さにして、ロゴを縦の真ん中にそろえる */
 .top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  min-height: 48px;
 }
 
 .logo {
@@ -14,8 +15,11 @@
   font-size: 20px;
 }
 
-.restart {
-  margin-left: auto;
+/* 縦では、コードの最後に書いた「最初の画面に戻る」を右上に出す */
+.portrait > .restart {
+  position: absolute;
+  top: calc(var(--safe-top) + 24px);
+  right: calc(var(--safe-right) + 24px);
 }
 
 /* 写真は比較画面のカードと同じく、白い枠と影で 1 枚の写真として見せる */
@@ -116,12 +120,12 @@
   flex-shrink: 0;
   height: 100%;
   aspect-ratio: 4 / 3;
+  /* 幅の狭い端末でも、右の列に名前・地図・ボタンが入る幅を残す */
+  max-width: 52%;
 }
 
 .row .photo {
   flex: 1;
-  /* 幅の狭い端末でも、右の列に名前・地図・ボタンが入る幅を残す */
-  max-width: 52%;
   min-height: 0;
   aspect-ratio: auto;
 }
@@ -136,6 +140,7 @@
 
 .sideTop {
   display: flex;
+  order: -1;
 }
 
 .side .info {
@@ -143,12 +148,12 @@
   min-height: 0;
 }
 
+/* 低い画面(iPhone SE の横向きなど)でも、名前が 2 行になって地図とボタンが入るようにする */
 .side .title {
   font-size: 20px;
 }
 
 .side .map {
-/* 低い画面(iPhone SE の横向きなど)でも、名前が 2 行になって地図とボタンが入るようにする */
   flex: 1;
   height: auto;
   margin-top: 0;
