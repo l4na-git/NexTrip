@@ -1,60 +1,159 @@
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, 430fr) minmax(0, 362fr);
-  gap: 20px;
-  align-items: start;
-  flex: 1;
-  min-height: 0;
-  padding: 24px 0 0 7px;
+.portrait {
+  position: relative;
+  gap: 16px;
 }
 
-.decision {
+/* 右上の「最初の画面に戻る」と同じ高さにして、ロゴを縦の真ん中にそろえる */
+.top {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+.logo {
+  padding-left: 0;
+  font-size: 20px;
+}
+
+/* 縦では、コードの最後に書いた「最初の画面に戻る」を右上に出す */
+.portrait > .restart {
+  position: absolute;
+  top: calc(var(--safe-top) + 24px);
+  right: calc(var(--safe-right) + 24px);
+}
+
+/* 写真は比較画面のカードと同じく、白い枠と影で 1 枚の写真として見せる */
+.photoCard {
   display: flex;
   flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 10px 8px;
+  border-radius: 4px;
+  background: var(--color-surface);
+  box-shadow: 0 16px 36px rgba(20, 31, 64, 0.28);
+}
+
+/* カードの中は縦に並べる flex なので、display は指定しない(写真がないときの仮置きの文字を真ん中に置くため) */
+.photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+/* 出典は省けないので、切らずに折り返す */
+.credit {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.credit a {
+  color: inherit;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 10px;
+  min-width: 0;
 }
 
 .label {
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
-  color: var(--color-on-bg);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-cta);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--color-cta-ink);
 }
 
 .title {
-  font-size: 28px;
-  line-height: 38px;
+  font-family: var(--font-round);
+  font-size: 30px;
+  line-height: 1.35;
   font-weight: 700;
   color: var(--color-on-bg);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.footer {
-  display: flex;
-  justify-content: flex-end;
-  flex-shrink: 0;
+  overflow-wrap: anywhere;
 }
 
 .map {
   width: 100%;
-  height: 100%;
-  max-height: 255px;
+  height: 200px;
+  margin-top: 4px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 4px;
   background: var(--color-accent-soft);
+  box-shadow: 0 4px 10px rgba(20, 31, 64, 0.12);
 }
 
-@media (orientation: portrait) {
-  .body {
-    grid-template-columns: 1fr;
-  }
+.actions {
+  display: flex;
+  gap: 12px;
+}
 
-  .map {
-    height: 200px;
-  }
+/* 「地図を開く」は比較画面の「ここに決める」と同じく、画面の下に留める */
+.action {
+  position: sticky;
+  bottom: 0;
+  margin: auto calc(-1 * (var(--safe-right) + 24px)) calc(-1 * (var(--safe-bottom) + 24px))
+    calc(-1 * (var(--safe-left) + 24px));
+  padding: 14px calc(var(--safe-right) + 24px) calc(var(--safe-bottom) + 28px)
+    calc(var(--safe-left) + 24px);
+  background: rgba(255, 255, 255, 0.94);
+}
+
+/* 横の形(横向きのスマホ)。写真は高さいっぱいの 4:3 にし、残りの幅に名前とボタンを置く */
+.row {
+  display: flex;
+  gap: 24px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* 横では、出典を含めたカードを高さいっぱいの 4:3 にし、写真は出典の残りを埋める */
+.row .photoCard {
+  flex-shrink: 0;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  /* 幅の狭い端末でも、右の列にボタンが入る幅を残す */
+  max-width: 52%;
+}
+
+.row .photo {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.sideTop {
+  display: flex;
+  order: -1;
+}
+
+.side .info {
+  flex: 1;
+  justify-content: center;
+}
+
+.side .title {
+  font-size: 26px;
+}
+
+/* 幅の狭い端末(568px の横向きでほぼぎりぎり)や文字を大きくする設定でも、はみ出さずに 2 段にする。
+   縦では「地図を開く」を横いっぱいに伸ばすので、折り返すのは横だけ */
+.side .actions {
+  flex-wrap: wrap;
 }
