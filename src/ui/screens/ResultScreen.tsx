@@ -66,13 +66,16 @@ export function ResultScreen({ spot, onRestart }: Props) {
     <section className={styles.info}>
       <p className={styles.label}>みんなで決めた行き先</p>
       <h1 className={styles.title}>{spot.name}に行こう</h1>
-      {/* 写真で行きたい気持ちを、地図でどこにあるかを伝える */}
-      <OsmMap lat={spot.lat} lng={spot.lng} title={`${spot.name}の地図`} className={styles.map} />
+      {/* 写真で行きたい気持ちを、地図でどこにあるかを伝える。
+          横向きのスマホは低くて地図が潰れるので出さず、「地図を開く」で見てもらう */}
+      {!landscape && (
+        <OsmMap lat={spot.lat} lng={spot.lng} title={`${spot.name}の地図`} className={styles.map} />
+      )}
     </section>
   )
 
   if (landscape) {
-    // 写真を左に、行き先の名前・地図・ボタンを右に並べる
+    // 写真を左に、行き先の名前とボタンを右に並べる
     return (
       <Screen orientation="landscape">
         <div className={styles.row}>
