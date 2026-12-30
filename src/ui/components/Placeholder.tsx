@@ -10,12 +10,13 @@ type Props = {
 }
 
 export function Placeholder({ label, size = 'md', radius = 16, className, style }: Props) {
+  // 候補のカードではボタンの中に置くので、div ではなく span にする
   return (
-    <div
+    <span
       className={[styles.placeholder, styles[size], className].filter(Boolean).join(' ')}
       style={{ borderRadius: radius, ...style }}
     >
       {label}
-    </div>
+    </span>
   )
 }
