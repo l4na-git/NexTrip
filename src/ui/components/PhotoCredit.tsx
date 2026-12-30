@@ -3,12 +3,10 @@ import type { Photo } from '../../domain/model'
 type Props = {
   photo: Photo
   className?: string
-  // 元の写真にどう手を加えたか(ライセンスが示すことを求める)
-  note?: string
 }
 
 // タイトル(元のページへ)・作者・ライセンス(条文へ)と、枠に合わせて切り抜いていること
-export function PhotoCredit({ photo, className, note = 'トリミング' }: Props) {
+export function PhotoCredit({ photo, className }: Props) {
   return (
     <p className={className}>
       写真:{' '}
@@ -23,7 +21,7 @@ export function PhotoCredit({ photo, className, note = 'トリミング' }: Prop
       ) : (
         photo.license
       )}
-      (Wikimedia Commons、{note})
+      (Wikimedia Commons、トリミング)
     </p>
   )
 }
