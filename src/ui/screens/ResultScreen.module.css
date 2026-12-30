@@ -120,6 +120,8 @@
 
 .row .photo {
   flex: 1;
+  /* 幅の狭い端末でも、右の列に名前・地図・ボタンが入る幅を残す */
+  max-width: 52%;
   min-height: 0;
   aspect-ratio: auto;
 }
@@ -142,11 +144,14 @@
 }
 
 .side .title {
-  font-size: 24px;
+  font-size: 20px;
 }
 
 .side .map {
+/* 低い画面(iPhone SE の横向きなど)でも、名前が 2 行になって地図とボタンが入るようにする */
   flex: 1;
   height: auto;
-  min-height: 0;
+  margin-top: 0;
+  /* 名前が折り返しても、地図が潰れて見えなくならないようにする */
+  min-height: 80px;
 }
