@@ -42,14 +42,16 @@
   cursor: default;
 }
 
+/* 写真がないときの仮置き(Placeholder)は自分で文字を真ん中に置くので、写真に display を指定しない。
+   代わりに枠を flex にして、写真の下にすき間が出ないようにする */
 .photoArea {
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
   flex-shrink: 0;
 }
 
 .photo {
-  display: block;
   width: 100%;
   aspect-ratio: 5 / 3;
   border-radius: 2px;
