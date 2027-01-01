@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import styles from './Button.module.css'
 
 type Props = {
@@ -6,17 +6,17 @@ type Props = {
   size?: 'md' | 'lg'
   fullWidth?: boolean
   disabled?: boolean
-  autoFocus?: boolean
+  ref?: Ref<HTMLButtonElement>
   onClick?: () => void
   children: ReactNode
 }
 
-export function Button({ variant = 'primary', size = 'md', fullWidth, disabled, autoFocus, onClick, children }: Props) {
+export function Button({ variant = 'primary', size = 'md', fullWidth, disabled, ref, onClick, children }: Props) {
   const className = [styles.button, styles[variant], styles[size], fullWidth && styles.full]
     .filter(Boolean)
     .join(' ')
   return (
-    <button type="button" className={className} disabled={disabled} autoFocus={autoFocus} onClick={onClick}>
+    <button type="button" className={className} disabled={disabled} ref={ref} onClick={onClick}>
       {children}
     </button>
   )
