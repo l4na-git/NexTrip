@@ -11,11 +11,15 @@ type Props = {
 // 計測の途中でやめるためのボタン。結果が消えるので、押したらまず確認する
 export function StopDialog({ onStop, onOpenChange }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const keepGoing = useRef<HTMLButtonElement>(null)
   const titleId = useId()
   const leadId = useId()
 
   const open = () => {
     dialog.current?.showModal()
+    // 誤って開いたときにそのまま戻れるよう、「続ける」を選んだ状態にする。
+    // showModal は先頭の「やめる」にフォーカスを移し、React の autoFocus は開くたびには効かないので、ここで当て直す
+    keepGoing.current?.focus()
     onOpenChange?.(true)
   }
 
@@ -42,8 +46,7 @@ export function StopDialog({ onStop, onOpenChange }: Props) {
           <Button variant="soft" onClick={onStop}>
             やめる
           </Button>
-          {/* 誤って開いたときにそのまま戻れるよう、続けるを最初に選ばれた状態にする */}
-          <Button onClick={() => dialog.current?.close()} autoFocus>
+          <Button ref={keepGoing} onClick={() => dialog.current?.close()}>
             続ける
           </Button>
         </div>
